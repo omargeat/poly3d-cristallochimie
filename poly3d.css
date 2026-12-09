@@ -5,7 +5,7 @@
   --accent:#0b5c8c; --accent-ink:#ffffff;
   --anion:#2f9a4d; --anion-ink:#1d6b33; --cation:#7d4fd0; --cation-ink:#5a33a8;
   --metal:#4f7fb8; --metal-ink:#2f5c92; --carbone:#69737f; --carbone-ink:#3d4650;
-  --edge:#33414f; --bond:#9aa6b3; --poly:#e0862a;
+  --edge:#33414f; --bond:#9aa6b3; --poly:#e0862a; --plan:#d23f6f;
   --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
@@ -15,7 +15,7 @@
     --accent:#5fb4e6; --accent-ink:#0c1620;
     --anion:#4cc06c; --anion-ink:#7fdc98; --cation:#9a74e8; --cation-ink:#bda3f5;
     --metal:#6b9bd6; --metal-ink:#a3c4ee; --carbone:#8d98a5; --carbone-ink:#c2cbd5;
-    --edge:#c3ceda; --bond:#5d6b7a; --poly:#f0a04a; color-scheme:dark;
+    --edge:#c3ceda; --bond:#5d6b7a; --poly:#f0a04a; --plan:#f06a96; color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
@@ -93,7 +93,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   --surface:#ffffff; --ink:#16212e; --muted:#3d4a59; --rule:#d3dae2;
   --anion:#2f9a4d; --anion-ink:#1d6b33; --cation:#7d4fd0; --cation-ink:#5a33a8;
   --metal:#4f7fb8; --metal-ink:#2f5c92; --carbone:#69737f; --carbone-ink:#3d4650;
-  --edge:#16212e; --bond:#6f7b88; --poly:#e0862a}
+  --edge:#16212e; --bond:#6f7b88; --poly:#e0862a; --plan:#d23f6f}
 .stage.ar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage.ar .legend,.stage.ar .caption{background:rgba(255,255,255,.85);color:var(--ink);padding:4px 8px;border-radius:6px}
 .stage.ar .caption{right:auto}
@@ -101,3 +101,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .facts a{color:var(--accent)}
 .home h2{margin:22px 0 10px;padding-top:12px;border-top:1px solid var(--rule);font-size:.74rem;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .home h2:first-child{margin-top:0}
+/* plans (hkl) */
+.hklrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.hkl{display:flex;gap:6px;font-family:var(--font-mono)}
+.hkl .ind{display:flex;flex-direction:column;align-items:center;border:1px solid var(--rule);border-radius:6px;background:var(--surface);overflow:hidden}
+.hkl button{border:0;background:transparent;color:var(--accent);font-size:.7rem;width:38px;padding:5px 0;cursor:pointer;line-height:1}
+.hkl button:disabled{opacity:.3;cursor:default}
+.hkl output{font-size:1.05rem;font-weight:500;min-width:2ch;text-align:center;padding:1px 0}
+.plabel{position:absolute;transform:translate(0,-50%);font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--plan);white-space:nowrap;
+  background:var(--surface);border-radius:3px;padding:0 3px;opacity:.92}
+.barre{text-decoration:overline;text-decoration-thickness:1.5px;text-underline-offset:0}

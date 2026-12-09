@@ -18,7 +18,7 @@ var AXES=HEX?[{id:'001',uvw:[0,0,1],up:[0,1,0],period:'c'},{id:'100',uvw:[1,0,0]
 var VIEWS={free:FREE}; AXES.forEach(function(v){v.d=cart(v.uvw); v.n=v.d; VIEWS[v.id]=v;});
 // vue élargie proposée par un bouton : celle de la fiche, sinon le prisme hexagonal (maille triple)
 var LARGE=S.etendu||(HEX?{nom:'Prisme hexagonal',hexagone:1,aretes:'prisme'}:null);
-var state={view:'free',model:'eclate',cotes:true,poly:-1,persp:true,zoom:1,prisme:false};
+var state={view:'free',model:'eclate',cotes:true,poly:-1,persp:true,zoom:1,prisme:false,plan:false,hkl:[1,0,0],famille:false};
 var DIST=5, EPS=1e-6, TOL=.02;
 
 /* ---------- Construction de la page ---------- */
@@ -47,6 +47,12 @@ var opts=panel.querySelector('#opts');
 (S.polyedres||[]).forEach(function(p,i){var b=h('button',{id:'o-poly'+i,'data-poly':i}); b.textContent=p.nom; opts.appendChild(b);});
 if(LARGE) opts.appendChild(h('button',{id:'o-prisme'})).textContent=LARGE.nom;
 opts.appendChild(h('button',{id:'o-persp'},'Perspective'));
+opts.insertBefore(h('button',{id:'o-plan'},'Plan (hkl)'),opts.firstChild.nextSibling);
+// saisie des indices de Miller : une flèche au-dessus et une au-dessous de chaque indice
+var rowHkl=h('div',{'class':'row','id':'row-hkl'},'<span>Plan</span><div class="hklrow"><div class="hkl" role="group" aria-label="Indices de Miller">'+
+  [0,1,2].map(function(i){var n='hkl'[i]; return '<div class="ind"><button data-i="'+i+'" data-d="1" aria-label="'+n+' plus un">▲</button><output id="i-'+n+'">0</output><button data-i="'+i+'" data-d="-1" aria-label="'+n+' moins un">▼</button></div>';}).join('')+
+  '</div><div class="opts"><button id="o-famille">Famille</button><button id="o-face">De face</button></div></div>');
+panel.insertBefore(rowHkl,panel.querySelector('.facts'));
 if(opt.video){ // structure dessinée par-dessus l'image de la caméra
   stage.classList.add('ar'); stage.insertBefore(opt.video,canvas);
   panel.insertBefore(h('p',{'class':'facts'},'<a href="'+S.id+'.html">Ouvrir la fiche seule, sans la caméra</a>'),panel.querySelector('.help'));
@@ -131,8 +137,51 @@ function build(){
   axes=[[1,0,0],[0,1,0],[0,0,1]].map(function(f,i){var c=cart(f), u=norm(c), s=at(c), a=atoms.filter(function(t){return len(sub(t.c,c))<1e-4;})[0];
     return {s:s,e:[s[0]+u[0]*.3,s[1]+u[1]*.3,s[2]+u[2]*.3],sp:a?a.sp:null,el:axisEls[i]};});
   Rgeo=0; atoms.forEach(function(a){Rgeo=Math.max(Rgeo,len(a.p));}); edges.forEach(function(e){Rgeo=Math.max(Rgeo,len(e.a),len(e.b));});
+  REG={k:k,O:O};
+  planes();
   if(window.poly3d){window.poly3d.atoms=atoms; window.poly3d.links=links; window.poly3d.polys=polys; window.poly3d.ghosts=ghosts;}
 }
+/* ---------- Plans (hkl) ----------
+   Indices de Miller rapportés à la maille conventionnelle : le plan hx+ky+lz = N, en coordonnées réduites.
+   Le plan affiché coupe les axes en a/h, b/k, c/l depuis l'origine ; si un indice est négatif, l'origine est déplacée
+   au sommet voisin (O′), comme on le fait à la main, pour que le plan traverse la maille. */
+var REG=null, PL={list:[],G:null}, planEls=[0,1,2,3].map(function(){var el=h('div',{'class':'plabel'}); el.hidden=true; return labelsEl.appendChild(el);});
+var BSTAR=(function(){var A=[cart([1,0,0]),cart([0,1,0]),cart([0,0,1])], V=dot(A[0],cross(A[1],A[2]));
+  return [cross(A[1],A[2]),cross(A[2],A[0]),cross(A[0],A[1])].map(function(v){return [v[0]/V,v[1]/V,v[2]/V];});})();   // vecteurs du réseau réciproque
+function clip(poly,n,d){var out=[]; // garde la partie du polygone où n·p ≤ d
+  for(var i=0;i<poly.length;i++){var P=poly[i], Q=poly[(i+1)%poly.length], a=dot(n,P)-d, b=dot(n,Q)-d;
+    if(a<=1e-9) out.push(P); if((a<-1e-9&&b>1e-9)||(a>1e-9&&b<-1e-9)) out.push(lerp(P,Q,a/(a-b)));}
+  return out;}
+function aire(p){var s=[0,0,0]; for(var i=1;i+1<p.length;i++){var c=cross(sub(p[i],p[0]),sub(p[i+1],p[0])); s=[s[0]+c[0],s[1]+c[1],s[2]+c[2]];} return len(s)/2;}
+function planes(){
+  PL={list:[],G:null}; var hk=state.hkl; if(!state.plan||(!hk[0]&&!hk[1]&&!hk[2])||!REG) return;
+  var G=[0,1,2].reduce(function(s,i){return [s[0]+hk[i]*BSTAR[i][0],s[1]+hk[i]*BSTAR[i][1],s[2]+hk[i]*BSTAR[i][2]];},[0,0,0]), O=REG.O, k=REG.k;
+  // la région dessinée, en demi-espaces n·p ≤ d (coordonnées centrées), et ses sommets
+  var H=[], V=[];
+  if(k){var s=Math.sqrt(3)/2; [[s,-.5],[s,.5],[0,-1]].forEach(function(n){H.push([[n[0],n[1],0],s*k],[[-n[0],-n[1],0],s*k]);});
+    H.push([[0,0,1],CA-O[2]],[[0,0,-1],O[2]]);
+    for(var m=0;m<6;m++) [0,CA].forEach(function(z){V.push([k*Math.cos(m*Math.PI/3),k*Math.sin(m*Math.PI/3),z]);});}
+  else {BSTAR.forEach(function(b){var bo=dot(b,O); H.push([b,1-bo],[[-b[0],-b[1],-b[2]],bo]);});
+    [0,1].forEach(function(x){[0,1].forEach(function(y){[0,1].forEach(function(z){V.push(cart([x,y,z]));});});});}
+  var vals=V.map(function(v){return dot(G,v);}), lo=Math.ceil(Math.min.apply(null,vals)-1e-6), hi=Math.floor(Math.max.apply(null,vals)+1e-6);
+  var Op=[hk[0]<0?1:0,hk[1]<0?1:0,hk[2]<0?1:0], N0=1+Math.min(hk[0],0)+Math.min(hk[1],0)+Math.min(hk[2],0), GO=dot(G,O), g2=dot(G,G), Gn=norm(G);
+  var u=norm(cross(Gn,Math.abs(Gn[2])<.9?[0,0,1]:[1,0,0])), w=cross(Gn,u);
+  for(var N=state.famille?lo:N0; N<=(state.famille?hi:N0); N++){
+    var c=[G[0]*(N-GO)/g2,G[1]*(N-GO)/g2,G[2]*(N-GO)/g2], R=20;
+    var poly=[[-R,-R],[R,-R],[R,R],[-R,R]].map(function(t){return [c[0]+u[0]*t[0]+w[0]*t[1],c[1]+u[1]*t[0]+w[1]*t[1],c[2]+u[2]*t[0]+w[2]*t[1]];});
+    H.forEach(function(hs){ if(poly.length) poly=clip(poly,hs[0],hs[1]);});
+    if(poly.length>2&&aire(poly)>1e-4) PL.list.push({N:N-GO,poly:poly,main:N===N0});}
+  PL.G=G; PL.main=N0-GO;
+  // origine déplacée et points d'intersection avec les axes, comptés depuis l'origine utilisée
+  PL.Op=Op.some(function(x){return x;})?sub(cart(Op),O):null;
+  var noms=HEX?['a','a','c']:['a','a','a'];
+  PL.cut=[0,1,2].filter(function(i){return hk[i];}).map(function(i){var f=Op.slice(); f[i]+=1/hk[i];
+    var n=Math.abs(hk[i]), t=(hk[i]<0?'−':'')+noms[i]+(n>1?'/'+n:''); return {p:sub(cart(f),O),t:t};});
+  VIEWS.plan={n:G,up:Math.abs(Gn[2])>.95?(HEX?[0,1,0]:[-1,0,0]):[0,0,1]};
+}
+// notation du cours : chiffre surmonté d'une barre pour un indice négatif
+function indice(x){return x<0?'<span class="barre">'+(-x)+'</span>':String(x);}
+function hklTexte(){return '('+state.hkl.map(indice).join(' ')+')';}
 build();
 
 /* ---------- Couleurs du thème ---------- */
@@ -142,7 +191,7 @@ function rgb(hx){hx=hx.replace('#','');return [parseInt(hx.substr(0,2),16),parse
 function mix(c,t,k){return 'rgb('+c.map(function(v,i){return Math.round(v+(t[i]-v)*k);}).join(',')+')';}
 function applyTheme(){Object.keys(S.especes).forEach(function(sp){var c=rgb(css('--'+S.especes[sp].teinte));
     col[sp]={hi:mix(c,[255,255,255],.62),mid:mix(c,[0,0,0],0),lo:mix(c,[0,0,0],.38),rim:mix(c,[0,0,0],.55)};});
-  col.edge=css('--edge'); col.bond=css('--bond'); col.poly=css('--poly'); draw();}
+  col.edge=css('--edge'); col.bond=css('--bond'); col.poly=css('--poly'); col.plan=css('--plan'); draw();}
 
 /* ---------- Projection : orthographique exacte, ou perspective en vue libre ---------- */
 var q=quatFor('free'), W=1, H=1, dpr=1, anim=null;
@@ -161,21 +210,31 @@ function render(){
   function seg(a,b,ra,rb,kind){var L=len(sub(b,a)); if(L-ra-rb<1e-3) return null;
     var t0=ra/L, t1=1-rb/L, n=Math.max(1,Math.ceil((t1-t0)*L/.25)), last=null;
     for(var i=0;i<n;i++){var A=proj(lerp(a,b,t0+(t1-t0)*i/n)), B=proj(lerp(a,b,t0+(t1-t0)*(i+1)/n));
-      last={k:kind,A:A,B:B,z:(A.z+B.z)/2}; items.push(last);} return last;}
-  atoms.concat(ghosts.filter(function(g){return g.poly===state.poly;})).forEach(function(at){var s=proj(at.p); items.push({k:'atom',sp:at.sp,x:s.x,y:s.y,z:s.z,r:radius(at.sp)*s.f});});
+      last={k:kind,A:A,B:B,z:(A.z+B.z)/2,w:lerp(a,b,t0+(t1-t0)*(i+.5)/n)}; items.push(last);} return last;}
+  atoms.concat(ghosts.filter(function(g){return g.poly===state.poly;})).forEach(function(at){var s=proj(at.p); items.push({k:'atom',sp:at.sp,x:s.x,y:s.y,z:s.z,r:radius(at.sp)*s.f,w:at.p,
+    dans:!!PL.G&&Math.abs(dot(PL.G,at.p)-PL.main)<1e-4});});
   edges.forEach(function(e){var cuts=e.on.map(function(o){var r=radius(o.sp)/e.L;return [o.t-r,o.t+r];}).sort(function(a,b){return a[0]-b[0];}), t=0;
     cuts.concat([[1,1]]).forEach(function(c){ if(c[0]>t+1e-3) seg(lerp(e.a,e.b,t),lerp(e.a,e.b,Math.min(1,c[0])),0,0,'edge'); t=Math.max(t,c[1]);});});
   if(state.model==='eclate') links.forEach(function(l){seg(l.a.p,l.b.p,radius(l.a.sp),radius(l.b.sp),'bond');});
   axes.forEach(function(ax){var it=seg(ax.s,ax.e,ax.sp?radius(ax.sp):0,0,'edge'); if(it) it.arrow=true;});
   if(state.poly>=0){var po=polys[state.poly], r=radius(po.sp);
     po.E.forEach(function(e){seg(po.V[e[0]],po.V[e[1]],r,r,'poly');});
-    po.faces.forEach(function(f){var p=f.map(function(m){return proj(po.V[m]);}), z=0; p.forEach(function(v){z+=v.z/p.length;}); items.push({k:'face',p:p,z:z});});}
+    po.faces.forEach(function(f){var p=f.map(function(m){return proj(po.V[m]);}), z=0, c=[0,0,0]; p.forEach(function(v){z+=v.z/p.length;});
+      f.forEach(function(m){c=[c[0]+po.V[m][0]/f.length,c[1]+po.V[m][1]/f.length,c[2]+po.V[m][2]/f.length];}); items.push({k:'face',p:p,z:z,w:c});});}
   items.sort(function(a,b){return a.z-b.z;});
-  items.forEach(function(it){
+  // plans (hkl) : chaque objet est rangé entre les plans selon le côté où il se trouve, puis les plans sont peints dans l'ordre, du plus loin au plus proche
+  var ordre=items;
+  if(PL.G&&PL.list.length){var M=mFromQ(q), vers=dot(PL.G,[M[6],M[7],M[8]])>=0, P=PL.list.slice().sort(function(a,b){return vers?a.N-b.N:b.N-a.N;}), couches=P.map(function(){return [];}).concat([[]]);
+    items.forEach(function(it){var t=dot(PL.G,it.w), L=0; P.forEach(function(pl){ if(vers?pl.N<=t+1e-4:pl.N>=t-1e-4) L++;}); couches[L].push(it);});
+    ordre=[]; couches.forEach(function(c,L){ordre=ordre.concat(c); if(L<P.length) ordre.push({k:'plan',p:P[L].poly.map(proj),main:P[L].main});});}
+  ordre.forEach(function(it){
+    if(it.k==='plan'){ctx.beginPath(); it.p.forEach(function(v,i){ if(i) ctx.lineTo(v.x,v.y); else ctx.moveTo(v.x,v.y);}); ctx.closePath();
+      ctx.globalAlpha=it.main?.26:.13; ctx.fillStyle=col.plan; ctx.fill(); ctx.globalAlpha=it.main?.95:.55; ctx.lineWidth=it.main?1.8:1.2; ctx.strokeStyle=col.plan; ctx.stroke(); ctx.globalAlpha=1; return;}
     if(it.k==='atom'){var c=col[it.sp], g=ctx.createRadialGradient(it.x-it.r*.35,it.y-it.r*.4,it.r*.05,it.x,it.y,it.r);
       g.addColorStop(0,c.hi); g.addColorStop(.55,c.mid); g.addColorStop(1,c.lo);
       ctx.beginPath(); ctx.arc(it.x,it.y,it.r,0,6.2832); ctx.fillStyle=g; ctx.fill();
-      ctx.lineWidth=.8; ctx.strokeStyle=c.rim; ctx.stroke();}
+      ctx.lineWidth=.8; ctx.strokeStyle=c.rim; ctx.stroke();
+      if(it.dans){ctx.beginPath(); ctx.arc(it.x,it.y,it.r+3,0,6.2832); ctx.lineWidth=2.4; ctx.strokeStyle=col.plan; ctx.stroke();}}   // atome contenu dans le plan
     else if(it.k==='face'){ctx.beginPath(); it.p.forEach(function(v,i){ if(i) ctx.lineTo(v.x,v.y); else ctx.moveTo(v.x,v.y);});
       ctx.closePath(); ctx.globalAlpha=.24; ctx.fillStyle=col.poly; ctx.fill(); ctx.globalAlpha=1;}
     else{ctx.beginPath(); ctx.moveTo(it.A.x,it.A.y); ctx.lineTo(it.B.x,it.B.y);
@@ -185,6 +244,13 @@ function render(){
         ctx.beginPath(); ctx.moveTo(it.B.x+dx*7,it.B.y+dy*7); ctx.lineTo(it.B.x-dy*3.2,it.B.y+dx*3.2); ctx.lineTo(it.B.x+dy*3.2,it.B.y-dx*3.2);
         ctx.closePath(); ctx.fillStyle=col.edge; ctx.fill();}}}
   });
+  // points d'intersection avec les axes, et origine déplacée
+  var used=0;
+  if(PL.G&&PL.list.length){
+    PL.cut.forEach(function(c){var s=proj(c.p); ctx.beginPath(); ctx.arc(s.x,s.y,4.5,0,6.2832); ctx.fillStyle=col.plan; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#fff'; ctx.stroke();
+      var el=planEls[used++]; el.hidden=false; el.textContent=c.t; el.style.left=(s.x+9)+'px'; el.style.top=(s.y-9)+'px';});
+    if(PL.Op){var s=proj(PL.Op), el=planEls[used++]; el.hidden=false; el.textContent='O′'; el.style.left=(s.x-14)+'px'; el.style.top=(s.y+12)+'px';}}
+  for(var i=used;i<planEls.length;i++) planEls[i].hidden=true;
   drawCotes(proj); drawAxes(proj); caption();
 }
 
@@ -195,7 +261,7 @@ function frac(n){var g=gcd(n,24)||24,k=n/g+'/'+24/g; return n===0?'0':n===24?'1'
 function cote24(c,d){var v=dot(c,d)/dot(d,d); if(v<-1e-4||v>1+1e-4) v-=Math.floor(v+1e-4); return Math.round(v*24);}
 var pool=[];
 function drawCotes(proj){
-  var show=state.cotes&&state.view!=='free'&&!anim, used=0;
+  var show=state.cotes&&state.view!=='free'&&state.view!=='plan'&&!anim, used=0;
   if(show){var n=VIEWS[state.view].d, groups={};
     atoms.forEach(function(at){var s=proj(at.p), key=Math.round(s.x*4)+','+Math.round(s.y*4),
         g=groups[key]||(groups[key]={x:s.x,y:s.y,by:{}}), z=cote24(at.c,n), L=g.by[at.sp]||(g.by[at.sp]=[]);
@@ -210,9 +276,10 @@ function drawCotes(proj){
 }
 function drawAxes(proj){axes.forEach(function(ax){var a=proj(ax.s), b=proj(ax.e), dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy);
   ax.el.hidden=L<12; if(L>=12){ax.el.style.left=(b.x+dx/L*17)+'px'; ax.el.style.top=(b.y+dy/L*17)+'px';}});}
-function caption(){var v=VIEWS[state.view];
-  if(state.view==='free') captionEl.textContent=state.persp?'Vue libre en perspective':'Vue libre sans perspective';
-  else captionEl.innerHTML='Projection selon <b>['+state.view+']</b>'+(state.cotes?' · cotes en fraction de <b>'+v.period+'</b>':'');}
+function caption(){var v=VIEWS[state.view], plan=PL.G?' · plan <b>'+hklTexte()+'</b>'+(PL.Op?', origine en O′':''):(state.plan&&!PL.list.length?' · (0 0 0) ne désigne aucun plan':'');
+  if(state.view==='free') captionEl.innerHTML=(state.persp?'Vue libre en perspective':'Vue libre sans perspective')+plan;
+  else if(state.view==='plan') captionEl.innerHTML='Plan <b>'+hklTexte()+'</b> vu de face'+(PL.Op?', origine en O′':'');
+  else captionEl.innerHTML='Projection selon <b>['+state.view+']</b>'+(state.cotes?' · cotes en fraction de <b>'+v.period+'</b>':'')+plan;}
 
 var pending=false;
 function draw(){ if(pending) return; pending=true; requestAnimationFrame(function(){pending=false; render();});}
@@ -235,14 +302,25 @@ function sync(){
   var oc=panel.querySelector('#o-cotes'), op=panel.querySelector('#o-persp');
   press(oc,state.cotes&&state.view!=='free'); oc.disabled=state.view==='free';
   press(op,state.persp&&state.view==='free'); op.disabled=state.view!=='free';
-  var opr=panel.querySelector('#o-prisme'); if(opr) press(opr,state.prisme); draw();}
+  var opr=panel.querySelector('#o-prisme'); if(opr) press(opr,state.prisme);
+  press(panel.querySelector('#o-plan'),state.plan); rowHkl.hidden=!state.plan; press(panel.querySelector('#o-famille'),state.famille); press(panel.querySelector('#o-face'),state.view==='plan');
+  [0,1,2].forEach(function(i){panel.querySelector('#i-'+'hkl'[i]).innerHTML=indice(state.hkl[i]);});
+  panel.querySelector('#o-face').disabled=!PL.G;
+  panel.querySelectorAll('.hkl button').forEach(function(b){var x=state.hkl[+b.getAttribute('data-i')]+(+b.getAttribute('data-d')); b.disabled=x<-3||x>3;});
+  draw();}
 panel.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b||b.disabled) return;
   if(b.hasAttribute('data-view')){state.view=b.getAttribute('data-view'); if(state.view==='free') state.persp=true; goTo(state.view);}
   else if(b.hasAttribute('data-model')) state.model=b.getAttribute('data-model');
   else if(b.hasAttribute('data-poly')){var i=+b.getAttribute('data-poly'); state.poly=state.poly===i?-1:i;}
   else if(b.id==='o-cotes') state.cotes=!state.cotes;
   else if(b.id==='o-persp') state.persp=!state.persp;
-  else if(b.id==='o-prisme'){state.prisme=!state.prisme; build();}
+  else if(b.id==='o-prisme'){state.prisme=!state.prisme; build(); if(state.view==='plan') goTo('plan');}
+  else if(b.id==='o-plan'){state.plan=!state.plan; if(!state.plan&&state.view==='plan'){state.view='free'; state.persp=true; goTo('free');} planes();}
+  else if(b.id==='o-famille'){state.famille=!state.famille; planes();}
+  else if(b.id==='o-face'){ if(PL.G){state.view='plan'; goTo('plan');}}
+  else if(b.hasAttribute('data-d')){var i=+b.getAttribute('data-i'), d=+b.getAttribute('data-d'), v=state.hkl.slice(); v[i]+=d;
+    if(v[i]>=-3&&v[i]<=3){state.hkl=v; planes();
+      if(state.view==='plan'){ if(PL.G) goTo('plan'); else {state.view='free'; state.persp=true; goTo('free');}}}}
   sync();});
 
 /* ---------- Gestes : glisser = tourner, pincer ou molette = zoomer ---------- */
@@ -271,7 +349,7 @@ function setZoom(z){state.zoom=Math.max(.5,Math.min(5,z)); draw();}
 var ro=null; if(window.ResizeObserver){ro=new ResizeObserver(resize); ro.observe(stage);} else window.addEventListener('resize',resize);
 if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 resize(); applyTheme(); sync();
-window.poly3d={state:state,atoms:atoms,links:links,polys:polys,ghosts:ghosts,project:function(p){return projector()(p);}}; // pour les contrôles
+window.poly3d={state:state,atoms:atoms,links:links,polys:polys,ghosts:ghosts,plans:function(){return PL;},project:function(p){return projector()(p);}}; // pour les contrôles
 return {el:app,touching:function(){return count()>0;},close:function(){ if(ro) ro.disconnect(); app.remove();}};
 }
 

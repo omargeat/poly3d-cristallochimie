@@ -13,6 +13,14 @@ Site : https://omargeat.github.io/poly3d-cristallochimie/
 - `index.html` : la page d'accueil, qui liste les fiches.
 - `<id>.html` : une page par structure, qui ne contient que le nom de la fiche à afficher.
 
+## Plans (hkl)
+
+Sur chaque structure, le bouton « Plan (hkl) » affiche un plan réticulaire choisi avec trois indices de Miller (de −3 à 3),
+en transparence dans la maille, avec ses points d'intersection avec les axes et les atomes qu'il contient.
+« Famille » montre tous les plans parallèles qui traversent la maille, « De face » oriente la vue perpendiculairement au plan.
+Pour un indice négatif, l'origine est déplacée au sommet voisin (O′), comme on le fait à la main.
+Pour les mailles hexagonales, on garde la notation à trois indices (hkl).
+
 ## Scanner une figure du poly
 
 - `scanner.html` et `scanner.js` : la page qui ouvre la caméra.
@@ -21,7 +29,7 @@ Site : https://omargeat.github.io/poly3d-cristallochimie/
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=10`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=11`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Ajouter une structure
