@@ -61,8 +61,26 @@ if(opt.video){ // structure dessinée par-dessus l'image de la caméra
   panel.insertBefore(h('p',{'class':'facts'},'<a href="'+S.id+'.html">Ouvrir la fiche seule, sans la caméra</a>'),panel.querySelector('.help'));
 }
 panel.querySelector('.facts').textContent='a = '+S.a+' pm · '+(HEX?'c = '+S.maille.c+' pm · ':'')+S.infos;
+/* Android : la réalité augmentée tourne dans Chrome (WebXR) grâce à model-viewer (lib/, licence BSD-3), placé dans une couche plein écran.
+   L'application Google (Scene Viewer) ne sert que de secours : elle refuse de s'ouvrir sur certains téléphones (Galaxy S22). */
+function chargerModelViewer(){ if(document.getElementById('mv-lib')) return;
+  var sc=document.createElement('script'); sc.type='module'; sc.id='mv-lib'; sc.src='lib/model-viewer.min.js'; document.head.appendChild(sc);}
+function arAndroid(url){chargerModelViewer();
+  var couche=h('div',{'class':'arcouche'},'<model-viewer ar ar-modes="webxr scene-viewer" ar-placement="floor" camera-controls touch-action="none" '+
+    'environment-image="neutral" exposure="1.1" shadow-intensity="1" shadow-softness=".8" interaction-prompt="none">'+
+    '<button slot="ar-button" class="arbtn">Voir en réalité augmentée</button></model-viewer>'+
+    '<button class="arfermer" type="button">Fermer</button><p class="araide">Visez le sol ou une table, la maille s\'y pose ; tournez autour en vous déplaçant.</p>');
+  var mv=couche.querySelector('model-viewer'), lance=false; mv.setAttribute('src',url); mv.setAttribute('alt','Maille '+S.formule);
+  function fermer(){couche.remove(); if(opt.apresAR) opt.apresAR();}
+  couche.querySelector('.arfermer').addEventListener('click',fermer);
+  mv.addEventListener('ar-status',function(e){ if(e.detail.status==='session-started') lance=true; else if(e.detail.status==='not-presenting'&&lance) fermer();});
+  document.body.appendChild(couche);
+  // démarrage immédiat si la bibliothèque est prête ; sinon l'élève touche le bouton de la couche
+  customElements.whenDefined('model-viewer').then(function(){
+    function go(){ if(mv.canActivateAR&&!lance) try{mv.activateAR();}catch(_){ }}
+    if(mv.loaded) go(); else mv.addEventListener('load',go,{once:true});});}
 /* ---------- Réalité augmentée du téléphone : la maille est posée devant soi, on tourne autour en marchant ----------
-   iPhone et iPad : AR Quick Look (fichier ar/<id>.usdz) ; Android : Scene Viewer (ar/<id>.glb). Ces fichiers sont produits
+   iPhone et iPad : AR Quick Look (fichier ar/<id>.usdz) ; Android : WebXR dans Chrome par model-viewer (ar/<id>.glb). Ces fichiers sont produits
    par tools/build-ar.py. Le bouton n'apparaît que pour les structures de POLY3D_AR, et seulement sur téléphone ou tablette. */
 var AR=(window.POLY3D_AR||[]).indexOf(S.id)<0?null:(function(){var a=document.createElement('a');
   if(a.relList&&a.relList.supports&&a.relList.supports('ar')) return 'ios';
@@ -73,13 +91,9 @@ if(AR){var arb=h('button',{'class':'arbtn',type:'button'},'<svg viewBox="0 0 24 
     if(opt.avantAR) opt.avantAR();   // le scanner libère la caméra, dont la réalité augmentée a besoin
     var url=new URL('ar/'+S.id+(AR==='ios'?'.usdz':'.glb')+'?v='+AR_VERSION,location.href).href;
     if(AR==='ios'){var a=document.createElement('a'); a.setAttribute('rel','ar'); a.href=url; a.appendChild(document.createElement('img')); a.click(); return;}
-    var retour=location.href.split('#')[0]+'#sans-ar';
-    location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(url)+'&mode=ar_preferred&title='+encodeURIComponent(S.nom)+
-      '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(retour)+';end;';});
+    arAndroid(url);});
   stage.appendChild(arb);
-  if(location.hash==='#sans-ar'){ // Android n'a pas pu ouvrir Scene Viewer et nous a renvoyés ici
-    panel.insertBefore(h('p',{'class':'facts alerte'},'La réalité augmentée n\'a pas pu s\'ouvrir : elle demande l\'application Google et « Services Google Play pour la RA », à installer depuis le Play Store.'),panel.firstChild);
-    try{history.replaceState(null,'',location.href.split('#')[0]);}catch(_){ }}
+  if(AR==='android') setTimeout(chargerModelViewer,800);   // chargé à l'avance : la réalité augmentée doit démarrer dans le geste du doigt
 }
 app.appendChild(header); app.appendChild(stage); app.appendChild(panel); document.body.appendChild(app);
 

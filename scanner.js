@@ -21,7 +21,7 @@ function tick(){
   var d=ctx.getImageData(0,0,w,h); busy=true; worker.postMessage({rgba:d.data,w:w,h:h},[d.data.buffer]);
 }
 function show(id){ // affiche la structure par-dessus la caméra ; la précédente, s'il y en a une, est retirée ensuite
-  var v=window.Poly3D&&window.Poly3D.open(id,{video:video,avantAR:couper}); if(!v){location.href=id+'.html'; return;}
+  var v=window.Poly3D&&window.Poly3D.open(id,{video:video,avantAR:couper,apresAR:function(){setTimeout(reprendre,300);}}); if(!v){location.href=id+'.html'; return;}
   if(vue) vue.close(); else accueil.remove();
   vue=v; courant=id; var p=video.play(); if(p&&p.catch) p.catch(function(){});
 }
@@ -42,7 +42,7 @@ function run(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail('Ce navigateur ne donne pas accès à la caméra.'); return;}
   navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}).then(function(stream){
     video.srcObject=stream; start.hidden=true; etat.hidden=false; viseur.hidden=false;
-    if(!worker){worker=new Worker('reco.js?v=13'); worker.onmessage=onResult; worker.onerror=function(){ if(!vue) fail('La reconnaissance n\'a pas pu démarrer.');};}
+    if(!worker){worker=new Worker('reco.js?v=14'); worker.onmessage=onResult; worker.onerror=function(){ if(!vue) fail('La reconnaissance n\'a pas pu démarrer.');};}
     var p=video.play(); if(p&&p.catch) p.catch(function(){});
     busy=false; next(0);
   }).catch(function(){lance=false; fail('La caméra n\'est pas accessible. Autorisez-la dans le navigateur, ou choisissez la structure dans la liste.');});
