@@ -41,7 +41,7 @@ Pour refaire les fichiers après une modification d'une fiche : `pip install usd
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=17`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=18`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Ajouter une structure

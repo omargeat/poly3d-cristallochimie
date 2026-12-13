@@ -28,7 +28,7 @@ var DIST=5, EPS=1e-6, TOL=.02;
 if(!opt.video) document.title='Poly3D '+S.formule;
 function h(tag,attrs,html){var e=document.createElement(tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(html!=null) e.innerHTML=html; return e;}
 var app=h('div',{'class':'app'});
-var header=h('header',{},'<a class="back" href="index.html">← Retour au menu</a><h1></h1><p class="sub"></p>');
+var header=h('header',{},'<a class="back" href="index.html">← Retour au menu</a><i class="hbreak"></i><h1></h1><p class="sub"></p>');
 header.querySelector('h1').textContent=S.nom;
 header.querySelector('h1').appendChild(h('small',{})).textContent=S.formule+' · '+S.groupe;
 header.querySelector('.sub').textContent=S.resume;
@@ -76,13 +76,12 @@ var AR=(window.POLY3D_AR||[]).indexOf(S.id)<0?null:(function(){var a=document.cr
   if(a.relList&&a.relList.supports&&a.relList.supports('ar')) return 'ios';
   return /android/i.test(navigator.userAgent)?'android':null;})();
 if(AR){var arb=h('button',{'class':'arbtn',type:'button'},'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3ZM5 9.7l6 3.4v6.6l-6-3.4V9.7Zm8 10v-6.6l6-3.4v6.6l-6 3.4Z"/></svg>Voir en réalité augmentée');
-  arb.addEventListener('pointerdown',function(e){e.stopPropagation();});   // ne pas déclencher la rotation de la maille
   arb.addEventListener('click',function(){
     if(opt.avantAR) opt.avantAR();   // le scanner libère la caméra, dont la réalité augmentée a besoin
     var url=new URL('ar/'+S.id+(AR==='ios'?'.usdz':'.glb')+'?v='+AR_VERSION,location.href).href;
     if(AR==='ios'){var a=document.createElement('a'); a.setAttribute('rel','ar'); a.href=url; a.appendChild(document.createElement('img')); a.click(); return;}
     arAndroid(url);});
-  stage.appendChild(arb);
+  header.insertBefore(arb,header.querySelector('.hbreak'));   // sur la ligne de « Retour au menu », hors de la planche
   if(AR==='android') setTimeout(chargerAR,800);   // chargé à l'avance : la réalité augmentée doit démarrer dans le geste du doigt
 }
 app.appendChild(header); app.appendChild(stage); app.appendChild(panel); document.body.appendChild(app);
