@@ -73,12 +73,15 @@ function arAndroid(url){
    iPhone et iPad : AR Quick Look (fichier ar/<id>.usdz) ; Android : WebXR dans Chrome (ar/<id>.glb). Ces fichiers sont produits
    par tools/build-ar.py. Le bouton n'apparaît que pour les structures de POLY3D_AR, et seulement sur téléphone ou tablette. */
 var AR=(window.POLY3D_AR||[]).indexOf(S.id)<0?null:(function(){var a=document.createElement('a');
-  if(a.relList&&a.relList.supports&&a.relList.supports('ar')) return 'ios';
-  return /android/i.test(navigator.userAgent)?'android':null;})();
+  if(a.relList&&a.relList.supports&&a.relList.supports('ar')) return 'ios';   // Safari sur iPhone et iPad
+  // Chrome et les autres navigateurs d'iPhone et d'iPad (l'iPad se présente comme un Mac, mais tactile) : on ouvre le fichier .usdz, que le système montre dans AR Quick Look
+  var ua=navigator.userAgent; if(/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return 'ios-lien';
+  return /android/i.test(ua)?'android':null;})();
 if(AR){var arb=h('button',{'class':'arbtn',type:'button'},'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3ZM5 9.7l6 3.4v6.6l-6-3.4V9.7Zm8 10v-6.6l6-3.4v6.6l-6 3.4Z"/></svg>Voir en réalité augmentée');
   arb.addEventListener('click',function(){
     if(opt.avantAR) opt.avantAR();   // le scanner libère la caméra, dont la réalité augmentée a besoin
-    var url=new URL('ar/'+S.id+(AR==='ios'?'.usdz':'.glb')+'?v='+AR_VERSION,location.href).href;
+    var url=new URL('ar/'+S.id+(AR==='android'?'.glb':'.usdz')+'?v='+AR_VERSION,location.href).href;
+    if(AR==='ios-lien'){location.href=url; return;}
     if(AR==='ios'){var a=document.createElement('a'); a.setAttribute('rel','ar'); a.href=url; a.appendChild(document.createElement('img')); a.click(); return;}
     arAndroid(url);});
   header.insertBefore(arb,header.querySelector('.hbreak'));   // sur la ligne de « Retour au menu », hors de la planche
