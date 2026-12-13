@@ -27,9 +27,21 @@ Pour les mailles hexagonales, on garde la notation à trois indices (hkl).
 - `reco.js` : la reconnaissance de la page visée (points d'intérêt, appariement, vérification géométrique), sans bibliothèque externe.
 - `reco-data.js` : les points de repère des pages du poly, produits par `tools/build-reco.js` à partir du PDF du cours.
 
+## Réalité augmentée du téléphone
+
+Sur téléphone et tablette, le bouton « Voir en réalité augmentée » pose la maille devant l'étudiant, qui tourne autour en se déplaçant.
+Le site passe la main à l'outil de réalité augmentée intégré au téléphone : AR Quick Look sur iPhone et iPad, Scene Viewer sur Android.
+Rien à installer côté étudiant (sur Android, il faut l'application Google et « Services Google Play pour la RA », présents sur la plupart des téléphones).
+
+- `ar/<id>.usdz` (iPhone, iPad) et `ar/<id>.glb` (Android) : la maille en vue « Éclaté », 20 cm d'arête. Produits par `tools/build-ar.py`.
+- `POLY3D_AR` dans `structures.js` : les structures qui ont ce bouton.
+
+Pour refaire les fichiers après une modification d'une fiche : `pip install usd-core numpy`, puis `python3 tools/build-ar.py nacl`
+(sans argument : toutes les structures). Augmenter ensuite `AR_VERSION` dans `poly3d.js`.
+
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=12`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=13`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Ajouter une structure

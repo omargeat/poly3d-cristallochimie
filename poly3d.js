@@ -5,6 +5,7 @@
 (function(){
 'use strict';
 var ALL=window.POLY3D_STRUCTURES||[];
+var AR_VERSION=1;   // à augmenter quand on refabrique les fichiers du dossier ar/
 
 function viewer(S,opt){
 opt=opt||{};
@@ -60,6 +61,26 @@ if(opt.video){ // structure dessinée par-dessus l'image de la caméra
   panel.insertBefore(h('p',{'class':'facts'},'<a href="'+S.id+'.html">Ouvrir la fiche seule, sans la caméra</a>'),panel.querySelector('.help'));
 }
 panel.querySelector('.facts').textContent='a = '+S.a+' pm · '+(HEX?'c = '+S.maille.c+' pm · ':'')+S.infos;
+/* ---------- Réalité augmentée du téléphone : la maille est posée devant soi, on tourne autour en marchant ----------
+   iPhone et iPad : AR Quick Look (fichier ar/<id>.usdz) ; Android : Scene Viewer (ar/<id>.glb). Ces fichiers sont produits
+   par tools/build-ar.py. Le bouton n'apparaît que pour les structures de POLY3D_AR, et seulement sur téléphone ou tablette. */
+var AR=(window.POLY3D_AR||[]).indexOf(S.id)<0?null:(function(){var a=document.createElement('a');
+  if(a.relList&&a.relList.supports&&a.relList.supports('ar')) return 'ios';
+  return /android/i.test(navigator.userAgent)?'android':null;})();
+if(AR){var arb=h('button',{'class':'arbtn',type:'button'},'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3ZM5 9.7l6 3.4v6.6l-6-3.4V9.7Zm8 10v-6.6l6-3.4v6.6l-6 3.4Z"/></svg>Voir en réalité augmentée');
+  arb.addEventListener('pointerdown',function(e){e.stopPropagation();});   // ne pas déclencher la rotation de la maille
+  arb.addEventListener('click',function(){
+    if(opt.avantAR) opt.avantAR();   // le scanner libère la caméra, dont la réalité augmentée a besoin
+    var url=new URL('ar/'+S.id+(AR==='ios'?'.usdz':'.glb')+'?v='+AR_VERSION,location.href).href;
+    if(AR==='ios'){var a=document.createElement('a'); a.setAttribute('rel','ar'); a.href=url; a.appendChild(document.createElement('img')); a.click(); return;}
+    var retour=location.href.split('#')[0]+'#sans-ar';
+    location.href='intent://arvr.google.com/scene-viewer/1.0?file='+encodeURIComponent(url)+'&mode=ar_preferred&title='+encodeURIComponent(S.nom)+
+      '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(retour)+';end;';});
+  stage.appendChild(arb);
+  if(location.hash==='#sans-ar'){ // Android n'a pas pu ouvrir Scene Viewer et nous a renvoyés ici
+    panel.insertBefore(h('p',{'class':'facts alerte'},'La réalité augmentée n\'a pas pu s\'ouvrir : elle demande l\'application Google et « Services Google Play pour la RA », à installer depuis le Play Store.'),panel.firstChild);
+    try{history.replaceState(null,'',location.href.split('#')[0]);}catch(_){ }}
+}
 app.appendChild(header); app.appendChild(stage); app.appendChild(panel); document.body.appendChild(app);
 
 /* ---------- Vecteurs, quaternions ---------- */

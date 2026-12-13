@@ -21,7 +21,7 @@ function tick(){
   var d=ctx.getImageData(0,0,w,h); busy=true; worker.postMessage({rgba:d.data,w:w,h:h},[d.data.buffer]);
 }
 function show(id){ // affiche la structure par-dessus la caméra ; la précédente, s'il y en a une, est retirée ensuite
-  var v=window.Poly3D&&window.Poly3D.open(id,{video:video}); if(!v){location.href=id+'.html'; return;}
+  var v=window.Poly3D&&window.Poly3D.open(id,{video:video,avantAR:couper}); if(!v){location.href=id+'.html'; return;}
   if(vue) vue.close(); else accueil.remove();
   vue=v; courant=id; var p=video.play(); if(p&&p.catch) p.catch(function(){});
 }
@@ -42,11 +42,21 @@ function run(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail('Ce navigateur ne donne pas accès à la caméra.'); return;}
   navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}).then(function(stream){
     video.srcObject=stream; start.hidden=true; etat.hidden=false; viseur.hidden=false;
-    if(!worker){worker=new Worker('reco.js?v=12'); worker.onmessage=onResult; worker.onerror=function(){ if(!vue) fail('La reconnaissance n\'a pas pu démarrer.');};}
+    if(!worker){worker=new Worker('reco.js?v=13'); worker.onmessage=onResult; worker.onerror=function(){ if(!vue) fail('La reconnaissance n\'a pas pu démarrer.');};}
     var p=video.play(); if(p&&p.catch) p.catch(function(){});
     busy=false; next(0);
   }).catch(function(){lance=false; fail('La caméra n\'est pas accessible. Autorisez-la dans le navigateur, ou choisissez la structure dans la liste.');});
 }
+// réalité augmentée du téléphone : elle a besoin de la caméra, on la libère ; au retour sur la page, on la reprend
+var coupe=false, reprise=null;
+function couper(){var st=video.srcObject; if(st) st.getTracks().forEach(function(t){t.stop();});
+  video.srcObject=null; clearTimeout(timer); lance=false; coupe=true;
+  if(vue&&!reprise){reprise=document.createElement('button'); reprise.className='reprise'; reprise.type='button'; reprise.textContent='Reprendre le scanner';
+    reprise.addEventListener('pointerdown',function(e){e.stopPropagation();}); reprise.addEventListener('click',reprendre);
+    vue.el.querySelector('.stage').appendChild(reprise);}}
+function reprendre(){ if(!coupe) return; coupe=false; if(reprise){reprise.remove(); reprise=null;} run();}
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(reprendre,300);});
+window.addEventListener('pageshow',function(){setTimeout(reprendre,300);});
 document.getElementById('go').addEventListener('click',run);
 // caméra déjà autorisée : on démarre sans redemander, après avoir laissé le temps de lire le message
 if(navigator.permissions&&navigator.permissions.query) navigator.permissions.query({name:'camera'}).then(function(s){ if(s.state==='granted') setTimeout(run,1500);}).catch(function(){});
