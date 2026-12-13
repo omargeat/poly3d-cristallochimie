@@ -23,7 +23,7 @@ Pour les mailles hexagonales, on garde la notation à trois indices (hkl).
 
 ## Scanner une figure du poly
 
-- `scanner.html` et `scanner.js` : la page qui ouvre la caméra.
+- `scanner.html` et `scanner.js` : la page qui ouvre la caméra ; dès qu'une figure est reconnue, elle ouvre la fiche de la structure (caméra éteinte).
 - `reco.js` : la reconnaissance de la page visée (points d'intérêt, appariement, vérification géométrique), sans bibliothèque externe.
 - `reco-data.js` : les points de repère des pages du poly, produits par `tools/build-reco.js` à partir du PDF du cours.
 
@@ -41,7 +41,7 @@ Pour refaire les fichiers après une modification d'une fiche : `pip install usd
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=16`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=17`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Ajouter une structure

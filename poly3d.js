@@ -28,7 +28,7 @@ var DIST=5, EPS=1e-6, TOL=.02;
 if(!opt.video) document.title='Poly3D '+S.formule;
 function h(tag,attrs,html){var e=document.createElement(tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(html!=null) e.innerHTML=html; return e;}
 var app=h('div',{'class':'app'});
-var header=h('header',{},'<a class="back" href="index.html">← Toutes les structures</a><h1></h1><p class="sub"></p>');
+var header=h('header',{},'<a class="back" href="index.html">← Retour au menu</a><h1></h1><p class="sub"></p>');
 header.querySelector('h1').textContent=S.nom;
 header.querySelector('h1').appendChild(h('small',{})).textContent=S.formule+' · '+S.groupe;
 header.querySelector('.sub').textContent=S.resume;
