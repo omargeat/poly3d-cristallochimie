@@ -128,8 +128,14 @@ def scene(S):
     """Liste de (nom, couleur, V, N, F) en mètres, axe y vers le haut, maille posée sur le sol."""
     atomes, liens, aretes, rayon = geometrie(S)
     # repère du site (z vers le haut) -> repère glTF/USD (y vers le haut) : (x, y, z) -> (x, z, -y)
-    def tr(p):
-        return np.array([p[0], p[2], -p[1]])
+    # orientation de départ : celle de la vue 3D du site (poly3d.js, FREE). La direction d'observation, ramenée à l'horizontale,
+    # devient l'avant du modèle (+Z), qui fait face au téléphone : x vers soi un peu à gauche, y vers la droite, z vers le haut.
+    hexa = S.get('maille', {}).get('type') == 'hex'
+    n = (.866, .5) if hexa else (1, .5)
+    th = -math.pi / 2 - math.atan2(n[1], n[0]); c, s_ = math.cos(th), math.sin(th)
+    def tr(p):  # rotation autour de z, puis repère du site (z vers le haut) -> repère glTF/USD (y vers le haut)
+        x, y = c * p[0] - s_ * p[1], s_ * p[0] + c * p[1]
+        return np.array([x, p[2], -y])
     centre = tr(np.mean([c for _, c in atomes], axis=0))
     pos = lambda p: (tr(p) - centre) * ARETE
     objets = []

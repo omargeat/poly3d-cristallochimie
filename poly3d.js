@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 var ALL=window.POLY3D_STRUCTURES||[];
-var AR_VERSION=3;   // à augmenter quand on refabrique les fichiers du dossier ar/
+var AR_VERSION=4;   // à augmenter quand on refabrique les fichiers du dossier ar/
 
 function viewer(S,opt){
 opt=opt||{};
