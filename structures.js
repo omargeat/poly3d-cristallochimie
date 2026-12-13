@@ -17,7 +17,7 @@
   ];
 
   // structures qui ont un modèle pour la réalité augmentée du téléphone (fichiers ar/<id>.glb et ar/<id>.usdz, voir tools/build-ar.py)
-  window.POLY3D_AR=['nacl'];
+  window.POLY3D_AR=['cc','cfc','hc','cscl','nacl','zns','wurtzite','caf2','diamant','graphite'];
 
   window.POLY3D_STRUCTURES=[
     {id:'cc', nom:'Cubique centré', formule:'cc', groupe:'Im3̄m',

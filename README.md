@@ -31,17 +31,17 @@ Pour les mailles hexagonales, on garde la notation à trois indices (hkl).
 
 Sur téléphone et tablette, le bouton « Voir en réalité augmentée » pose la maille devant l'étudiant, qui tourne autour en se déplaçant.
 Le site passe la main à l'outil de réalité augmentée intégré au téléphone : AR Quick Look sur iPhone et iPad ; sur Android, la réalité augmentée tourne dans Chrome (WebXR), par `lib/ar-android.js` et three.js (`lib/three-ar.min.js`, licence MIT). La maille flotte devant le téléphone sans attendre qu'une surface soit repérée ; un doigt la tourne, deux doigts la zooment.
-Rien à installer côté étudiant (sur Android, Chrome demande « Services Google Play pour la RA » s'il manque). Scene Viewer, l'outil de l'application Google, ne sert que de secours : il refuse de s'ouvrir sur certains téléphones.
+Rien à installer côté étudiant (sur Android, Chrome demande « Services Google Play pour la RA » s'il manque). L'outil de l'application Google (Scene Viewer) n'est pas utilisé : il refuse de s'ouvrir sur certains téléphones (Galaxy S22).
 
-- `ar/<id>.usdz` (iPhone, iPad) et `ar/<id>.glb` (Android) : la maille en vue « Éclaté », 20 cm d'arête. Produits par `tools/build-ar.py`.
-- `POLY3D_AR` dans `structures.js` : les structures qui ont ce bouton.
+- `ar/<id>.usdz` (iPhone, iPad) et `ar/<id>.glb` (Android) : la maille en vue « Éclaté », 20 cm d'arête (30 cm au plus pour les mailles allongées). Produits par `tools/build-ar.py`.
+- `POLY3D_AR` dans `structures.js` : les structures qui ont ce bouton. Pour une nouvelle structure : fabriquer ses deux fichiers, puis ajouter son nom à cette liste.
 
 Pour refaire les fichiers après une modification d'une fiche : `pip install usd-core numpy`, puis `python3 tools/build-ar.py nacl`
 (sans argument : toutes les structures). Augmenter ensuite `AR_VERSION` dans `poly3d.js`.
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=15`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=16`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Ajouter une structure

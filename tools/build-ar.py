@@ -15,6 +15,7 @@ import json, math, os, struct, subprocess, sys
 import numpy as np
 
 ARETE = 0.20          # longueur de l'arête a dans le modèle, en mètres
+HAUTEUR_MAX = 0.30    # plus grande dimension du modèle, en mètres
 EPS, TOL = 1e-6, .02
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(ICI)
@@ -139,8 +140,10 @@ def scene(S):
     if liens:
         objets.append(('liaisons', rgb(LIAISONS), *fusion([cylindre(pos(atomes[i][1]), pos(atomes[j][1]), .017 * ARETE) for i, j in liens])))
     objets.append(('aretes', rgb(ARETES), *fusion([cylindre(pos(a), pos(b), .006 * ARETE, 8) for a, b in aretes])))
-    bas = min(o[2][:, 1].min() for o in objets)
-    return [(nom, coul, V - [0, bas, 0], N, F) for nom, coul, V, N, F in objets]
+    # une maille très allongée (graphite, c = 2,7 a) est réduite pour ne pas dépasser HAUTEUR_MAX
+    tout = np.vstack([o[2] for o in objets]); k = min(1, HAUTEUR_MAX / (tout.max(axis=0) - tout.min(axis=0)).max())
+    bas = tout[:, 1].min() * k
+    return [(nom, coul, V * k - [0, bas, 0], N, F) for nom, coul, V, N, F in objets]
 
 
 # ---------- GLB (Android) ----------
