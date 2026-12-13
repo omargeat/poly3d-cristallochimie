@@ -48,3 +48,10 @@ sinon un téléphone peut garder une ancienne version en mémoire et afficher un
 
 1. Ajouter une fiche dans `structures.js`.
 2. Copier une page existante (par exemple `nacl.html`) sous le nom `<id>.html` et y changer `data-structure`.
+
+## Licences
+
+- **Code** (fichiers `.js`, `.html`, `.css`, `.py`) : licence MIT, voir `LICENSE`.
+- **Contenu pédagogique** (fiches des structures dans `structures.js`, modèles 3D du dossier `ar/`) : licence CC BY 4.0, voir `LICENSE-CONTENU.md`.
+  Réutilisation libre, à condition de citer « Olivier Margeat, Aix-Marseille Université ».
+- `lib/three-ar.min.js` : bibliothèque three.js, licence MIT de ses auteurs (`lib/LICENSE-three`).
