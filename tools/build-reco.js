@@ -14,8 +14,9 @@ const PAGES={
   8:[{id:'caf2',x0:0,y0:0,x1:720,y1:540}],
   9:[{id:'diamant',x0:0,y0:0,x1:315,y1:540},{id:'graphite',x0:315,y0:0,x1:720,y1:540}]
 };
-// nombre de points de repère par page, quand il diffère du réglage général : la page 1 porte aussi le QR code, très riche en points
-const NPTS={1:2000};
+// nombre de points de repère par page, quand il diffère du réglage général : la page 1 porte aussi le QR code, très riche en points ;
+// les pages 2 (cfc) et 3 (cc), faites surtout de cercles et de traits fins, ont peu de détails marquants et en demandent davantage
+const NPTS={1:2000,2:2400,3:2400};
 (async()=>{const dir=process.argv[2], out=[];
   for(const p of Object.keys(PAGES)){
     const {data,info}=await sharp(path.join(dir,'p-'+String(p).padStart(2,'0')+'.png')).greyscale().raw().toBuffer({resolveWithObject:true});
