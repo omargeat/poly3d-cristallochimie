@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poly3D, test de réalité augmentée dans Chrome</title>
+<link rel="stylesheet" href="poly3d.css?v=13">
+<script type="module" src="lib/model-viewer.min.js"></script>
+<style>
+model-viewer{width:100%;height:60vh;background:var(--surface);border:1px solid var(--rule);border-radius:6px;--poster-color:transparent}
+.home .lien{margin:14px 0}
+#info{font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+#etat{font-weight:600}
+</style>
+</head>
+<body>
+<main class="home">
+<h1>Test G : réalité augmentée dans Chrome</h1>
+<p>Page de test provisoire. La maille NaCl s'affiche ci-dessous en 3D ; le bouton lance la réalité augmentée directement dans Chrome (WebXR), sans passer par l'application Google.</p>
+<model-viewer id="mv" src="ar/nacl.glb?v=1" ios-src="ar/nacl.usdz?v=1" alt="Maille de NaCl" ar ar-modes="webxr quick-look" ar-placement="floor" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1">
+  <button slot="ar-button" class="lien" style="position:absolute;right:10px;top:10px">Voir en réalité augmentée</button>
+</model-viewer>
+<p id="etat"></p>
+<p id="info"></p>
+<a href="test-ar.html">← Retour aux autres tests</a>
+</main>
+<script>
+var mv=document.getElementById('mv'), etat=document.getElementById('etat'), info=document.getElementById('info');
+var xr='non vérifié';
+if(navigator.xr&&navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-ar').then(function(ok){xr=ok?'oui':'non'; montre();}).catch(function(){xr='erreur'; montre();}); else xr='absent';
+function montre(){info.textContent='WebXR réalité augmentée : '+xr+' · réalité augmentée possible selon model-viewer : '+(mv.canActivateAR?'oui':'non');}
+mv.addEventListener('load',montre);
+mv.addEventListener('ar-status',function(e){var s=e.detail.status;
+  etat.textContent=s==='session-started'?'Réalité augmentée lancée : visez le sol ou la table.':s==='object-placed'?'Maille posée.':s==='failed'?'La réalité augmentée a échoué.':s==='not-presenting'?'':s;});
+setTimeout(montre,1500);
+</script>
+</body>
+</html>
