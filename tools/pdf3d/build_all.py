@@ -89,6 +89,28 @@ PLAN={ (1,'3D1'):('hc',simple('hc')), (2,'3D1'):('cfc',simple('cfc')), (3,'3D1')
        (8,'3D1'):('caf2',simple('caf2')), (9,'3D1'):('diamant',simple('diamant')), (9,'3D2'):('graphite',simple('graphite'))}
 HEX={'hc','hc_tetra','hc_octa','wurtzite','graphite'}
 
+# figures qui n'avaient pas de 3D : (page, cadre en points PDF, nom, constructeur, direction de vue, haut de l'écran)
+def AJOUTS():
+    import nouvelles as N
+    D,HX,DESSUS,COTE,FACE,DIAG=(1,.5,.4),(.866,.5,.4),((0,0,1),(0,1,0)),((0,-1,0),(0,0,1)),((0,-1,0),(0,0,1)),((1,-1,0),(0,0,1))
+    return [
+      (1,[170,345,285,490],'empilement_AB',lambda:N.empilement('AB'),*DESSUS),
+      (1,[478,390,600,485],'empilement_ABA',lambda:N.empilement('ABA'),*COTE),
+      (1,[296,85,438,299],'maille_triple_hc',N.maille_triple,HX,(0,0,1)),
+      (2,[172,368,310,505],'empilement_ABC',lambda:N.empilement('ABC'),*DESSUS),
+      (2,[505,395,585,498],'empilement_ABCA',lambda:N.empilement('ABCA'),*COTE),
+      (2,[315,168,500,340],'cfc_couches',N.cfc_couches,D,(0,0,1)),
+      (2,[350,8,525,162],'cfc_compact',N.cfc_compact,D,(0,0,1)),
+      (2,[548,10,665,145],'cfc_compact_face',N.cfc_compact,*FACE),
+      (3,[255,322,440,492],'cc_couches',N.cc_couches,*DESSUS),
+      (3,[282,8,452,188],'cc_compact',N.cc_compact,D,(0,0,1)),
+      (3,[508,5,678,175],'cc_compact_diagonal',N.cc_compact,*DIAG),
+      (6,[395,290,668,490],'cscl_plan_diagonal',N.cscl_plan_diagonal,*DIAG),
+      (6,[40,42,218,222],'nacl_plan_face',N.nacl_plan_face,*FACE),
+      (6,[262,22,448,218],'nacl_compact',N.nacl_compact,D,(0,0,1)),
+      (8,[483,148,693,335],'caf2_petits_cubes',N.caf2_cubes,D,(0,0,1)),
+    ]
+
 if __name__=='__main__':
     os.makedirs('u3d',exist_ok=True); carte={}
     env=dict(os.environ)  # LD_LIBRARY_PATH et U3D_LIBDIR : voir README
@@ -98,4 +120,10 @@ if __name__=='__main__':
         R=float(max(np.linalg.norm(x[2],axis=1).max() for x in o))
         carte[k]=(f'u3d/{nom}.u3d',R,(.866,.5,.4) if nom in HEX else (1,.5,.4))
         print(k,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko R=',round(R))
-    remplacer(sys.argv[1],sys.argv[2],carte)
+    ajouts=[]
+    for pg,rect,nom,f,n,up in AJOUTS():
+        o=f(); idtf.ecrire(o,f'u3d/{nom}.idtf')
+        r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
+        R=float(max(np.linalg.norm(x[2],axis=1).max() for x in o))
+        ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom)); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
+    remplacer(sys.argv[1],sys.argv[2],carte,ajouts)

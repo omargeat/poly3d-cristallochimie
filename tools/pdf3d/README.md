@@ -28,6 +28,13 @@ PDF d'origine.
 - `build_all.py` : table des 14 figures (page, annotation → modèle). Contient aussi les
   modèles des sites interstitiels des pages 4 et 5, qui n'existent pas sur le site : sites
   tétraédriques en jaune, octaédriques en rouge, polyèdre orange semi-transparent.
+- `nouvelles.py` : modèles des figures du poly qui n'avaient pas de 3D : empilements
+  compacts AB, ABA, ABC, ABCA (vus de dessus ou de côté), couches A/B de l'empilement cc,
+  maille triple du hc, couches A/B/C dans le cube cfc, modèles en sphères dures (cfc et cc
+  coupés par la maille, NaCl en sphères entières), coupes planes de CsCl et NaCl, seconde
+  représentation de CaF₂. La liste des cadres sur les pages est dans `AJOUTS()` de
+  `build_all.py`. Ces figures ont, avant le clic, une apparence transparente avec un petit cube
+  « 3D » en bas à gauche.
 - `swap.py` : remplace les modèles et les vues dans le PDF (bibliothèque pypdf).
 
 ## Refaire le PDF

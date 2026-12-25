@@ -21,6 +21,7 @@ def objets(S):
     return out
 
 def ecrire(objs,chemin):
+    objs=[(propre(o[0]),*o[1:]) for o in objs]
     L=['FILE_FORMAT "IDTF"','FORMAT_VERSION 100','']
     I='1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1'
     for k,(nom,*_) in enumerate(objs):
