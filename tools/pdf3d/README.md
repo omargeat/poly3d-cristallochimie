@@ -4,15 +4,18 @@ Ces outils refont les figures 3D du poly de cours, celles qu'on active d'un clic
 Acrobat Reader sur ordinateur, à partir des **mêmes modèles que le site** : atomes,
 rayons, couleurs, liaisons et orientation de départ de la vue « Éclaté ».
 
-Le PDF d'origine n'est pas refait. Pour chacune de ses 14 annotations 3D, le script
-remplace seulement :
+Le PDF d'origine n'est pas refait. Chacune de ses 14 annotations 3D est recréée de zéro,
+au même endroit et avec la même image avant le clic, avec :
 
 - le modèle 3D (U3D), généré à partir de `structures.js` via `tools/build-ar.py` ;
 - la vue de départ : orientation du site, champ de vision de 30°, fond blanc, éclairage
   « Headlamp », rendu « Solide » ;
 - l'outil par défaut : **Toupie** (Spin), avec l'instruction
   `runtime.setCurrentTool(runtime.TOOL_NAME_SPIN)`. L'outil Rotation d'Acrobat tourne mal
-  de haut en bas.
+  de haut en bas ;
+- la vue de départ rangée aussi dans le modèle comme vue par défaut (`/VA`, `/DV`). Dans
+  l'annotation d'origine de gauche de la page 4, Acrobat ignorait la vue de l'annotation et
+  plaçait la caméra au milieu des atomes : recréer l'annotation a réglé le problème.
 
 L'image affichée avant le clic, la mise en page et l'activation au clic restent celles du
 PDF d'origine.
