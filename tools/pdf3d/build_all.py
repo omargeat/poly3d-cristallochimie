@@ -61,6 +61,11 @@ def hc_tetra():
 def hc_octa():
     S=fiche('hc'); o,cart,P=base(S)
     o.append(sites('Sites octaedriques',SITE_O,[[1/3,2/3,1/4],[1/3,2/3,3/4]],cart,P))
+    # octaèdre autour du site (1/3, 2/3, 1/4) : deux de ses sommets sont des atomes B hors de la maille
+    hors=[[-1/3,1/3,1/2],[2/3,4/3,1/2]]
+    sp,e=next(iter(S['especes'].items())); r=b.geometrie(S)[3][sp]
+    o.append(('Atomes voisins hors maille',b.rgb(b.TEINTES[e['teinte']]),*b.fusion([b.sphere(P(cart(f)),r*A,20) for f in hors])))
+    o+=polyedre('Octaedre',[cart(f) for f in [[0,0,0],[0,1,0],[1,1,0],[2/3,1/3,1/2]]+hors],P)
     return o
 def cfc_octa():
     S=fiche('cfc'); o,cart,P=base(S)
