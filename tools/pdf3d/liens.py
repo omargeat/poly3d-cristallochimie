@@ -14,7 +14,7 @@ CIBLE = {(1, '3D1'): 'hc.html', (1, 'Nempilement_AB'): 'hc.html#empilement_ABA',
          (6, '3D1'): 'cscl.html', (6, '3D2'): 'nacl.html', (6, 'Ncscl_plan_diagonal'): 'cscl.html#cscl_plan_diagonal',
          (6, 'Nnacl_plan_face'): 'nacl.html#nacl_plan_face', (6, 'Nnacl_compact'): 'nacl.html#compact',
          (7, '3D1'): 'zns.html', (7, '3D2'): 'wurtzite.html', (8, '3D1'): 'caf2.html', (8, 'Ncaf2_petits_cubes'): 'caf2.html#caf2_petits_cubes',
-         (9, '3D1'): 'diamant.html', (9, '3D2'): 'graphite.html'}
+         (9, '3D1'): 'diamant.html', (9, '3D2'): 'graphite.html#feuillets'}
 
 def poser(chemin):
     d = fitz.open(chemin); n = 0
