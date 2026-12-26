@@ -9,7 +9,6 @@ FIGS = [
  ('cc_persp',       3, [282,10,452,180],  None, ('image',99)),
  ('cc_coupe',       3, [500,5,680,185],   None, ('image',99)),
  ('hc_sites',       4, [245,250,520,465], None, ('image',135)),
- ('nacl_face',      6, [31.7,30,231.7,224], None, ('image',171)),
  ('nacl_compact',   6, [262,25,445,215],  None, ('image',171)),
  ('caf2_cubes',     8, [480,140,693,330], None, ('image',193)),
  ('cfc_octa_a',     5, [125,268,322,452], None, ('aucun',0)),

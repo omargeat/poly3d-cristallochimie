@@ -123,6 +123,9 @@ def cube(sc, o=(0, 0, 0), L=1.0, lw=1.0, cache=None, ls_cache=TIRETS, tout=None)
     for i in range(8):
         for j in range(i + 1, 8):
             if np.isclose(np.linalg.norm(V[i] - V[j]), L):
-                if tout: sc.trait(V[i], V[j], lw=lw, ls=TIRETS)
+                if tout == '--': sc.trait(V[i], V[j], lw=lw, ls=TIRETS)
+                elif tout == '-': sc.trait(V[i], V[j], lw=lw)
+                elif tout == 'masque':                     # arêtes cachées non dessinées
+                    if loin not in (i, j): sc.trait(V[i], V[j], lw=lw)
                 else: sc.trait(V[i], V[j], lw=lw, ls=ls_cache if loin in (i, j) else '-', prof=1e8 if loin in (i, j) else None)
     return V

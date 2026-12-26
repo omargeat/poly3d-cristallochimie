@@ -27,7 +27,7 @@ def empilement_cote(seq, centre, ech, lettres_x, taille_lettre=15):
             c = (centre[0] + x * ech, centre[1] + (z0 + i * H) * ech)
             ax.add_patch(Circle(c, .5 * ech, fc='white', ec='black', lw=1.0))
         for i, L in enumerate(seq):
-            ax.text(lettres_x, centre[1] + (z0 + i * H) * ech, L, fontsize=taille_lettre, weight='bold', ha='left', va='center', **SERIF_IT)
+            ax.text(lettres_x, centre[1] + (z0 + i * H) * ech, L, fontsize=taille_lettre, ha='left', va='center', **SERIF_IT)
     return dessin
 
 # ===================== sphères dures coupées par le cube, vue en perspective =====================
@@ -108,11 +108,14 @@ def nacl_face(bbox):
 
 def nacl_compact(bbox):
     rcl, rna = 181 / 564, 101 / 564
-    sc = Scene(oblique=(.5, 30))
+    sc = Scene(oblique=(.6, 38))
     for p in [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1)]:
         cl = (round(sum(p) * 2) % 2 == 0)
         sc.atome(p, rcl if cl else rna, 'blanc' if cl else 'pointille', lw=.9)
-    cube(sc, lw=.8, ls_cache=TIRETS)
+    V = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
+    for a_ in V:
+        for b_ in V:
+            if a_ < b_ and sum(abs(np.subtract(a_, b_))) == 1: sc.trait(a_, b_, lw=1.0, ls=(0, (6, 4)), prof=-1e9)
     def d(ax):
         e, c = ajuster(sc, bbox, marge=4); sc.dessiner(ax, e, c)
     return d
@@ -121,7 +124,7 @@ def nacl_compact(bbox):
 def caf2_cubes(bbox):
     F = [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1)]
     C = [(.25, .25, .25), (.75, .75, .25), (.75, .25, .75), (.25, .75, .75)]
-    sc = Scene(oblique=(.5, 32))
+    sc = Scene(oblique=(.36, 58))
     for p in F:
         for q in F:
             if p < q and abs(sum(abs(np.subtract(p, q))) - .5) < 1e-9: sc.trait(p, q, lw=1.6)
@@ -152,13 +155,13 @@ def caf2_lettres(bbox):
         for q in Fp:
             if p < q and abs(sum(abs(np.subtract(p, q))) - .5) < 1e-9: sc.trait(p, q, lw=.8)
     f0 = (.25, .25, .75); voisins = [c for c in Ca if abs(np.linalg.norm(np.subtract(c, f0)) - S3 / 4) < 1e-9]
-    for c in voisins: sc.trait(f0, c, lw=1.6, ls=TIRETS, prof=-1e7)
+    for c in voisins: sc.trait(f0, c, lw=1.6, ls=TIRETS)
     for c in Ca: sc.atome(c, .022, 'noir')
     for p in Fp: sc.atome(p, .032, 'blanc')
     L = {'A': ((0, 0, 0), (-9, -5)), 'B': ((.5, .5, 0), (9, 2)), 'a': ((.5, 0, 0), (0, -9)), 'a ': ((1, .5, 0), (8, -6)), 'a  ': ((1, 1, .5), (8, 0)),
-         'F': ((.25, .25, .25), (-9, 0)), 'G': ((.75, .25, .25), (3, -9)), 'E': ((.25, .75, .25), (0, -9)), 'H': ((.75, .75, .25), (9, -3)),
-         'C': ((0, .5, .5), (-9, -4)), 'D': ((.5, 0, .5), (2, 9))}
-    for t, (p, dd) in L.items(): sc.texte(p, t.strip(), dd, fontsize=10)
+         'F': ((.25, .25, .25), (-10, 0)), 'G': ((.75, .25, .25), (5, -11)), 'E': ((.25, .75, .25), (0, -9)), 'H': ((.75, .75, .25), (9, -3)),
+         'C': ((0, .5, .5), (-12, 3)), 'D': ((.5, 0, .5), (5, 9))}
+    for t, (p, dd) in L.items(): sc.texte(p, t.strip(), dd, fontsize=12)
     def d(ax):
         x0, y0, x1, y1 = bbox; corps = (x0 + 20, y0 + 22, x1, y1)
         e, cc = ajuster(sc, corps, marge=6); sc.dessiner(ax, e, cc)
@@ -169,13 +172,13 @@ def caf2_lettres(bbox):
 
 # ===================== CsCl : deux cubes imbriqués =====================
 def cscl_cubes(bbox):
-    sc = Scene(oblique=(.5, 30))
-    cube(sc, lw=1.5)
+    sc = Scene(oblique=(.42, 38))
+    cube(sc, lw=1.5, tout='-')
     cube(sc, o=(.5, .5, .5), lw=1.0, tout='--')
     for p, q in [((0, 0, 0), (1, 1, 1)), ((1, 0, 0), (0, 1, 1)), ((0, 1, 0), (1, 0, 1)), ((1, 1, 0), (0, 0, 1))]: sc.trait(p, q, lw=.6)
     for v in [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]:
         sc.atome(v, .075, 'blanc'); sc.atome(np.add(v, .5), .03, 'noir')
-    sc.texte((.5, .5, .5), 'a', (-9, -8), fontsize=12); sc.texte((1, 1, 1), 'b', (10, 4), fontsize=12)
+    sc.texte((.5, .5, .5), 'a', (-13, -2), fontsize=12); sc.texte((1, 1, 1), 'b', (10, 4), fontsize=12)
     def d(ax):
         x0, y0, x1, y1 = bbox; corps = (x0, y0, x1 - 52, y1)
         e, cc = ajuster(sc, corps, marge=6); sc.dessiner(ax, e, cc)
@@ -193,7 +196,7 @@ def nacl_octaedre(bbox):
     oc = [(.5, .5, 0), (.5, .5, 1), (.5, 0, .5), (.5, 1, .5), (0, .5, .5), (1, .5, .5)]
     for i in range(6):
         for j in range(i + 1, 6):
-            if abs(np.linalg.norm(np.subtract(oc[i], oc[j])) - S2 / 2) < 1e-9: sc.trait(oc[i], oc[j], lw=1.3, ls=TIRETS, prof=-1e7)
+            if abs(np.linalg.norm(np.subtract(oc[i], oc[j])) - S2 / 2) < 1e-9: sc.trait(oc[i], oc[j], lw=1.3, ls=TIRETS)
     for p in G:
         cl = (round(sum(p) * 2) % 2 == 0); sc.atome(p, .055 if cl else .022, 'blanc' if cl else 'noir')
     def d(ax):
@@ -215,10 +218,10 @@ def zns_blende(bbox):
             sc.trait(p, q, lw=.6, ls=TIRETS, prof=1e7)
     S = [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1) if sorted((x, y, z)).count(.5) in (0, 2)]
     Zn = [(.25, .25, .25), (.75, .75, .25), (.75, .25, .75), (.25, .75, .75)]
-    for z in Zn:
-        for s in S:
-            if abs(np.linalg.norm(np.subtract(z, s)) - S3 / 4) < 1e-9: sc.trait(z, s, lw=1.4)
-    for s in S: sc.atome(s, .085, 'blanc')
+    tet = [(0, 0, 0), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)]          # tétraèdre de S²⁻ autour du Zn²⁺ en (¼, ¼, ¼)
+    for i in range(4):
+        for j in range(i + 1, 4): sc.trait(tet[i], tet[j], lw=2.0)
+    for s in S: sc.atome(s, .11, 'blanc')
     for z in Zn: sc.atome(z, .04, 'noir')
     sc.texte((.25, 0, 0), 'a/2', (0, -10), fontsize=10, style='normal'); sc.texte((0, 0, .25), 'a/2', (-16, 0), fontsize=10, style='normal')
     def d(ax):
@@ -232,7 +235,7 @@ def zns_blende(bbox):
 # ===================== wurtzite (maille à 8 sommets) =====================
 def wurtzite(bbox):
     ca = 626 / 382; M = np.array([[1, 0, 0], [.5, S3 / 2, 0], [0, 0, ca]]).T; cart = lambda f: M @ np.asarray(f, float)
-    sc = Scene(oblique=(.55, 35))
+    sc = Scene(oblique=(.33, 142))
     F = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
     for a_ in range(8):
         for b_ in range(a_ + 1, 8):
@@ -281,9 +284,9 @@ def graphite(bbox):
         hexas = []
         for cx, cy in centres:
             cx, cy = cx + decal[0], cy + decal[1]
-            hexas.append([(cx + d_cc * math.cos(math.radians(60 * k)), cy + d_cc * math.sin(math.radians(60 * k))) for k in range(6)])
+            hexas.append([(cx + d_cc * math.cos(math.radians(30 + 60 * k)), cy + d_cc * math.sin(math.radians(30 + 60 * k))) for k in range(6)])
         return hexas
-    couches = [(0, (0, 0)), (1, (d_cc, 0)), (2, (0, 0))]
+    couches = [(0, (0, 0)), (1, (0, d_cc)), (2, (0, 0))]
     atomes = {}
     for i, dec in couches:
         z = i * c2
@@ -301,7 +304,7 @@ def graphite(bbox):
         xr = max(T(p)[0] for p in atomes.values()) + 12
         y_a = T((0, 0, c2))[1]; y_b = T((0, 0, 0))[1]
         fleche(ax, (xr, y_b), (xr, y_a)); ax.text(xr + 6, (y_a + y_b) / 2, '340 pm\n(3,40 Å)', rotation=90, ha='left', va='center', fontsize=10, **SANS)
-        p1, p2 = T((d_cc, 0, 0)), T((d_cc * .5, -d_cc * S3 / 2, 0))
+        p1, p2 = T((0, -d_cc, 0)), T((d_cc * S3 / 2, -d_cc / 2, 0))
         yb = min(T(p)[1] for p in atomes.values()) - 10
         fleche(ax, (p2[0], yb), (p1[0] + (p1[0] - p2[0]) * 0, yb)); ax.text((p1[0] + p2[0]) / 2, yb - 9, '1,42 Å', ha='center', va='center', fontsize=10, **SANS)
     return d
@@ -342,64 +345,57 @@ def cfc_sites(bbox, type_):
 
 # ===================== sites interstitiels dans le hc (grande figure, page 4) =====================
 def hc_sites(bbox, lettres_x):
+    """Prisme hexagonal vu de face (un sommet à gauche, un à droite), légèrement d'en haut, comme l'original :
+    octaèdre autour du site octaédrique du haut, à gauche ; sites (carrés) à ¼ et ¾ ; vecteurs a, a, c depuis le centre de la base."""
     ca = 524 / 321
-    hexa = [(math.cos(k * math.pi / 3), math.sin(k * math.pi / 3)) for k in range(6)]
-    Bs = [(math.cos(math.radians(30 + 120 * k)) / S3, math.sin(math.radians(30 + 120 * k)) / S3) for k in range(3)]
-    Cs = [(math.cos(math.radians(90 + 120 * k)) / S3, math.sin(math.radians(90 + 120 * k)) / S3) for k in range(3)]
-    sc = Scene((.32, -1, .6))
+    V6 = [(math.cos(math.radians(60 * k)), math.sin(math.radians(60 * k))) for k in range(6)]    # 0° à droite, 180° à gauche
+    pol = lambda ang, r=1 / S3: (r * math.cos(math.radians(ang)), r * math.sin(math.radians(ang)))
+    Bs = [pol(30), pol(150), pol(270)]; Cs = [pol(90), pol(210), pol(330)]
+    sc = Scene((.25, -1, .19))
     for z in (0, ca):
-        for k in range(6): sc.trait((*hexa[k], z), (*hexa[(k + 1) % 6], z), lw=1.0)
-        for k in range(6): sc.trait((0, 0, z), (*hexa[k], z), lw=.6) if k in (0, 2, 4) else None
-    for p in hexa: sc.trait((*p, 0), (*p, ca), lw=1.0)
-    sc.trait((0, 0, 0), (0, 0, ca), lw=.6)
-    for i in range(3): sc.trait((*Bs[i], ca / 2), (*Bs[(i + 1) % 3], ca / 2), lw=.6)
-    for p in hexa + [(0, 0)]:
-        for z in (0, ca): sc.atome((*p, z), .045, 'noir')
-    for p in Bs: sc.atome((*p, ca / 2), .045, 'noir')
+        for k in range(6): sc.trait((*V6[k], z), (*V6[(k + 1) % 6], z), lw=1.0)
+        for k in (0, 2, 4): sc.trait((0, 0, z), (*V6[k], z), lw=.7)
+    for p in V6: sc.trait((*p, 0), (*p, ca), lw=1.0)
+    for i in range(3): sc.trait((*Bs[i], ca / 2), (*Bs[(i + 1) % 3], ca / 2), lw=.7)
+    for p in V6 + [(0, 0)]:
+        for z in (0, ca): sc.atome((*p, z), .05, 'noir')
+    for p in Bs: sc.atome((*p, ca / 2), .05, 'noir')
     for p in Cs:
-        for z in (ca / 4, 3 * ca / 4): sc.marque((*p, z), 'carre', 7.5)
-    # octaèdre autour du site C du haut le plus à gauche : 3 atomes A du haut + 3 atomes B (dont 2 hors du prisme)
-    cs = min(Cs, key=lambda p: sc.P((*p, 0))[0][0]); top = sorted([(0, 0)] + hexa, key=lambda q: math.dist(q, cs))[:3]
-    Bfull = [(b[0] + i * 1.0 + j * (-.5), b[1] + j * S3 / 2) for b in Bs for i in (-1, 0, 1) for j in (-1, 0, 1)]
-    bas = sorted(Bfull, key=lambda q: math.dist(q, cs))[:3]
-    for p in bas:
-        if all(math.dist(p, b) > 1e-6 for b in Bs): sc.atome((*p, ca / 2), .045, 'noir')
-    V = [(*q, ca) for q in top] + [(*q, ca / 2) for q in bas]
-    faces = []
+        for z in (ca / 4, 3 * ca / 4): sc.marque((*p, z), 'carre', 7)
+    # octaèdre autour du site C (210°) du haut : 3 atomes A du haut (centre, 180°, 240°) + 3 atomes B (150°, 270°, et un hors du prisme)
+    hors = (-1, -1 / S3)
+    V = [(0, 0, ca), (*V6[3], ca), (*V6[4], ca), (*Bs[1], ca / 2), (*Bs[2], ca / 2), (*hors, ca / 2)]
+    sc.atome((*hors, ca / 2), .05, 'noir')
     from itertools import combinations
-    Vn = [np.array(v) for v in V]; cen = np.mean(Vn, 0)
+    Vn = [np.array(v) for v in V]; cen = np.mean(Vn, 0); vue = -sc.z; faces = []
     for i, j, k in combinations(range(6), 3):
         n = np.cross(Vn[j] - Vn[i], Vn[k] - Vn[i])
         if np.linalg.norm(n) < 1e-9: continue
         dd = [n.dot(Vn[m] - Vn[i]) for m in range(6)]
-        if all(x <= 1e-9 for x in dd) or all(x >= -1e-9 for x in dd): faces.append((i, j, k, n if n.dot(cen - Vn[i]) < 0 else -n))
-    vue = -sc.z
+        if all(x <= 1e-9 for x in dd) or all(x >= -1e-9 for x in dd):
+            if n.dot(cen - Vn[i]) > 0: n = -n
+            faces.append((i, j, k, n / np.linalg.norm(n)))
+    lum = np.array([-.4, -.6, .7]); lum = lum / np.linalg.norm(lum)
     for i, j, k, n in faces:
         vis = n.dot(vue) > 0
-        nn = n / np.linalg.norm(n); lum = .55 + .45 * abs(nn.dot(np.array([.3, -.5, .8]) / np.linalg.norm([.3, -.5, .8])))
-        base = np.array([.86, .28, .12]) if vis else np.array([.5, .14, .06])
-        sc.poly([V[i], V[j], V[k]], fc=tuple(np.clip(base * lum, 0, 1)), ec='none', alpha=.9, prof=-1e6 + (0 if vis else 1))
-    aretes = set()
-    for i, j, k, n in faces:
-        vis = n.dot(vue) > 0
-        for a_, b_ in ((i, j), (j, k), (k, i)):
-            key = (min(a_, b_), max(a_, b_)); aretes.add((key, vis) if True else None)
+        f = .45 + .55 * max(0, n.dot(lum)) if vis else .35
+        sc.poly([V[i], V[j], V[k]], fc=tuple(np.clip(np.array([.88, .24, .08]) * f, 0, 1)), ec='none', alpha=.92 if vis else .6, prof=-1e6 + (0 if vis else 1))
     vis_ar = {}
-    for (key, vis) in aretes: vis_ar[key] = vis_ar.get(key, False) or vis
+    for i, j, k, n in faces:
+        for a_, b_ in ((i, j), (j, k), (k, i)):
+            key = (min(a_, b_), max(a_, b_)); vis_ar[key] = vis_ar.get(key, False) or n.dot(vue) > 0
     for (a_, b_), vis in vis_ar.items():
-        if np.isclose(np.linalg.norm(Vn[a_] - Vn[b_]), 1.0, atol=.05):
-            sc.trait(V[a_], V[b_], lw=1.6, ls='-' if vis else TIRETS, couleur='#f2e03a', prof=-2e6)
-    # vecteurs a, a, c (verts) depuis le sommet de devant
-    o = max(hexa, key=lambda p: -sc.P((*p, 0))[1])
+        if np.isclose(np.linalg.norm(Vn[a_] - Vn[b_]), 1.0, atol=.06):
+            sc.trait(V[a_], V[b_], lw=1.5, ls='-' if vis else TIRETS, couleur='#f5e52a', prof=-2e6)
     def d(ax):
-        e, cc = ajuster(sc, (bbox[0], bbox[1], bbox[2], bbox[3]), marge=6); sc.dessiner(ax, e, cc)
+        e, cc = ajuster(sc, (bbox[0], bbox[1], lettres_x - 12, bbox[3]), marge=6); sc.dessiner(ax, e, cc)
         c0p = sum(sc.etendue()) / 2; T = lambda p: (sc.P(p)[0] - c0p) * e + np.asarray(cc)
-        k0 = hexa.index(o); va, vb = hexa[(k0 + 1) % 6], hexa[(k0 - 1) % 6]
-        for q, t, dd in [((*va, 0), '$a$', (0, 8)), ((*vb, 0), '$a$', (0, -8)), ((*o, ca), '$c$', (8, 0))]:
-            p0, p1 = T((*o, 0)), T(q); fleche(ax, p0, p1, style='->', couleur='#33cc33', lw=1.2, ms=7)
-            m = (p0 + p1) / 2 + np.array(dd); ax.text(m[0], m[1], t, fontsize=12, ha='center', va='center')
+        O = T((0, 0, 0))
+        for q, t, dd in [((*V6[3], 0), '$a$', (0, 8)), ((*V6[5], 0), '$a$', (-4, -9)), ((0, 0, ca), '$c$', (9, 0))]:
+            p1 = T(q); fleche(ax, O, p1, style='->', couleur='#2fcc2f', lw=1.3, ms=8)
+            m = (O + p1) / 2 + np.array(dd); ax.text(m[0], m[1], t, fontsize=13, ha='center', va='center')
         for z, L in [(0, 'A'), (ca / 2, 'B'), (ca, 'A')]:
-            ax.text(lettres_x, T((1, 0, z))[1], L, fontsize=20, ha='left', va='center', **SANS)
+            ax.text(lettres_x, T((0, 0, z))[1], L, fontsize=22, ha='left', va='center', **SANS)
     return d
 
 # ===================== sphères dures cfc et cc en perspective =====================
@@ -407,7 +403,7 @@ VUE_COIN = (1, -1, .62)            # on regarde l'arête verticale BF ; faces vi
 FACES_VISIBLES = [(1, 0), (0, 1), (2, 1)]
 def compact_coin(centres, r, diagonales, lettres, interieur=()):
     sc = Scene(VUE_COIN)
-    cube(sc, lw=1.0, tout=None)
+    cube(sc, lw=1.0, tout='masque')
     for ax_, s in FACES_VISIBLES:
         u, v = [k for k in range(3) if k != ax_]
         for c in centres:

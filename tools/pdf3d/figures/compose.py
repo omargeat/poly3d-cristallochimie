@@ -11,7 +11,6 @@ for xref in images:                        # l'image scannée disparaît de tout
     for pg in doc:
         if any(i[0] == xref for i in pg.get_images()): pg.delete_image(xref); break
 for nom, pg, b, f, rep in dessins():
-    import os; os.makedirs('vec', exist_ok=True)
     fichier = f'vec/{nom}.pdf'; figure_page(b, f, fichier)
     fig = fitz.open(fichier)
     doc[pg - 1].show_pdf_page(fitz.Rect(b[0], H - b[3], b[2], H - b[1]), fig, 0, keep_proportion=False)
