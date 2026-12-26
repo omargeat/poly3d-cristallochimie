@@ -48,7 +48,9 @@ var panel=h('section',{'class':'panel','aria-label':'Commandes'},
   '<p class="facts"></p>'+
   '<p class="help">Glisser pour tourner, molette ou pincement pour zoomer, pivoter deux doigts pour tourner dans le plan de l\'écran. Les boutons [uvw] donnent la projection exacte selon cette rangée, sans perspective.</p>');
 var opts=panel.querySelector('#opts');
-(S.polyedres||[]).forEach(function(p,i){var b=h('button',{id:'o-poly'+i,'data-poly':i}); b.textContent=p.nom; opts.appendChild(b);});
+(S.polyedres||[]).forEach(function(p,i){var b=h('button',{id:'o-poly'+i,'data-poly':i}); b.textContent=p.nom; opts.appendChild(b);
+  var n=(p.centres||[p.centre]).length;
+  if(n>1){var c=h('span',{'class':'cpt'}); c.textContent=n+'/'+n; c.style.cssText='visibility:hidden;font-variant-numeric:tabular-nums;margin-left:.35em'; b.appendChild(c);}});   // compteur toujours en place (caché) : le bouton garde sa largeur
 // sites : un polyèdre par centre ; un bouton par famille (« Site tétraédrique »), chaque clic montre le site suivant (1/8, 2/8…), puis plus rien
 var SITES=[]; (S.polyedres||[]).forEach(function(p,g){(p.centres||[p.centre]).forEach(function(c,k,L){SITES.push({nom:p.nom,centre:c,sommets:p.sommets,g:g,k:k,n:L.length});});});
 if(LARGE) opts.appendChild(h('button',{id:'o-prisme'})).textContent=LARGE.nom;
@@ -359,7 +361,7 @@ function sync(){
   panel.querySelectorAll('#views button').forEach(function(b){press(b,b.getAttribute('data-view')===state.view);});
   panel.querySelectorAll('#models button').forEach(function(b){press(b,b.getAttribute('data-model')===state.model);});
   panel.querySelectorAll('[data-poly]').forEach(function(b){var g=+b.getAttribute('data-poly'), s=state.poly>=0?SITES[state.poly]:null, on=!!s&&s.g===g;
-    press(b,on); b.textContent=S.polyedres[g].nom+(on&&s.n>1?' '+(s.k+1)+'/'+s.n:'');});
+    press(b,on); var c=b.querySelector('.cpt'); if(c){c.style.visibility=on?'visible':'hidden'; if(on) c.textContent=(s.k+1)+'/'+s.n;}});
   var oc=panel.querySelector('#o-cotes'), op=panel.querySelector('#o-persp');
   press(oc,state.cotes&&state.view!=='free'); oc.disabled=state.view==='free';
   press(op,state.persp&&state.view==='free'); op.disabled=state.view!=='free';
