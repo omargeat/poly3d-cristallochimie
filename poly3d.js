@@ -52,6 +52,12 @@ var opts=panel.querySelector('#opts');
 if(LARGE) opts.appendChild(h('button',{id:'o-prisme'})).textContent=LARGE.nom;
 // lien depuis le PDF du cours (symbole 3D de la maille triple) : hc.html#prisme ouvre directement le prisme hexagonal
 if(LARGE&&location.hash==='#prisme') setTimeout(function(){var b=document.getElementById('o-prisme'); if(b) b.click();},0);
+// autres liens du PDF : #site-tetra / #site-octa (polyèdre du site interstitiel), #compact (modèle compact)
+setTimeout(function(){var hh=location.hash, b=null;
+  if(hh==='#site-tetra'||hh==='#site-octa'){var mot=hh==='#site-tetra'?'tétra':'octa';
+    (S.polyedres||[]).forEach(function(p,i){ if(!b&&p.nom.toLowerCase().indexOf(mot)>=0) b=document.getElementById('o-poly'+i);});}
+  else if(hh==='#compact') b=document.getElementById('m-compact');
+  if(b) b.click();},0);
 opts.appendChild(h('button',{id:'o-persp'},'Perspective'));
 opts.insertBefore(h('button',{id:'o-plan'},'Plan (hkl)'),opts.firstChild.nextSibling);
 // saisie des indices de Miller : une flèche au-dessus et une au-dessous de chaque indice
