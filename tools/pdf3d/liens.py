@@ -1,6 +1,6 @@
 """Rend cliquables les symboles 3D du poly : chacun ouvre la structure sur le site (et, s'il y en a une, la vue « Poly »
 correspondante, par l'ancre #<nom>). Utile à qui n'a pas Acrobat (aperçu du Mac, navigateur, Ametice), où la 3D du PDF ne marche pas.
-Dans Acrobat, un clic sur le symbole ouvre le site ; un clic ailleurs sur la figure lance toujours la 3D.
+Dans Acrobat, un symbole posé sur la figure lance la 3D comme avant (les liens sont placés sous les figures 3D).
 Usage : python3 liens.py <PDF> (modifié sur place)"""
 import sys, pymupdf as fitz
 SITE = 'https://omargeat.github.io/poly3d-cristallochimie/'
@@ -30,7 +30,17 @@ def poser(chemin):
             if not url: continue
             p.insert_link({'kind': fitz.LINK_URI, 'from': r, 'uri': SITE + url}); n += 1
             print('page', p.number + 1, nm, '->', url)
-    d.saveIncr() if d.can_save_incrementally() else None
+    # les liens passent SOUS les figures 3D (en tête de la liste des annotations) : dans Acrobat, un clic sur un symbole posé
+    # sur la figure lance la 3D comme avant ; les autres lecteurs ignorent les figures 3D et ouvrent le lien
+    import io, pypdf
+    t = io.BytesIO(); d.save(t); d.close(); t.seek(0)
+    w = pypdf.PdfWriter(clone_from=pypdf.PdfReader(t))
+    for p in w.pages:
+        if '/Annots' not in p: continue
+        a = p['/Annots'].get_object(); L = list(a)
+        L.sort(key=lambda r: 0 if r.get_object().get('/Subtype') == '/Link' else 1)
+        a.clear(); a.extend(L)
+    w.write(chemin)
     print(n, 'liens')
 
 if __name__ == '__main__':
