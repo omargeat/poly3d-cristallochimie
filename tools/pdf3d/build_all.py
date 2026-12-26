@@ -154,3 +154,4 @@ if __name__=='__main__':
         ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom,ICONES.get(nom),ECHELLE.get(nom,{}))); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
     src='poly_vecto.pdf' if os.path.exists('poly_vecto.pdf') else 'poly.pdf'   # figures scannées remplacées par les vectorielles
     remplacer(src,sys.argv[1],carte,ajouts,TEXTES,POSTERS_REDESSINES)
+    import liens; liens.poser(sys.argv[1])   # symboles 3D cliquables vers le site

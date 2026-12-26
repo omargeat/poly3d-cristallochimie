@@ -36,6 +36,8 @@ PDF d'origine.
   `build_all.py`. Ces figures ont, avant le clic, une apparence transparente avec un petit cube
   « 3D » en bas à gauche.
 - `swap.py` : remplace les modèles et les vues dans le PDF (bibliothèque pypdf).
+- `liens.py` : rend chaque symbole 3D cliquable vers la page de la structure sur le site (avec l'ancre `#<vue>` qui ouvre
+  directement la vue « Poly » correspondante, ex. `cfc.html#cfc_compact`). Lancé à la fin de `build_all.py` ; table `CIBLE`.
 
 ## Figures redessinées en vectoriel (`figures/`)
 

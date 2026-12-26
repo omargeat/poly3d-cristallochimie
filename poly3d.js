@@ -67,6 +67,8 @@ if(S.vues&&!opt.video){
   var bv=rowVues.querySelector('#vues'), vuesMod=null, vuesInst=null, capV=stage.appendChild(h('div',{'class':'caption vuecap'}));
   S.vues.forEach(function(v,i){var b=h('button',{'data-vue':i}); b.textContent=v.nom; bv.appendChild(b);});
   panel.insertBefore(rowVues,panel.firstChild);
+  // lien depuis le PDF du cours (symbole 3D d'une figure) : ouvre directement la vue demandée, ex. cfc.html#cfc_compact
+  var demande=decodeURIComponent(location.hash.slice(1)); S.vues.forEach(function(v,i){ if(v.f===demande) setTimeout(function(){bv.querySelector('[data-vue="'+i+'"]').click();},0);});
   var helpMaille=panel.querySelector('.help').textContent;
   bv.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return; var i=+b.getAttribute('data-vue');
     [].forEach.call(bv.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
