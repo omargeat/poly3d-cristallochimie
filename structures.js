@@ -37,7 +37,7 @@
      polyedres:[{nom:'Site octaédrique',centre:[.5,.5,.5],sommets:'M'},{nom:'Site tétraédrique',centre:[.25,.25,.25],sommets:'M'}],
      infos:'Z = 4 · coordinence 12 · compacité 0,74 · 4 sites octaédriques, 8 tétraédriques'},
 
-    {id:'hc', vues:[{f:'empilement_AB',nom:'Empilement AB',n:[0,0,1],up:[0,1,0]},{f:'empilement_ABA',nom:'Empilement ABA (de côté)',n:[0,-1,0],up:[0,0,1]},{f:'hc_tangence',nom:'Tangence a = 2R',n:[0,0,1],up:[.866,.5,0]}],
+    {id:'hc', vues:[{f:'empilement_ABA',nom:'Empilement ABA',n:[0,-1,0],up:[0,0,1]},{f:'hc_tangence',nom:'Tangence a = 2R',n:[.866,.5,.4],up:[0,0,1]}],
      nom:'Hexagonal compact', formule:'hc', groupe:'P6₃/mmc',
      resume:'Empilement compact ABAB. Exemple : magnésium, avec le rapport c/a idéal.',
      a:321, maille:{type:'hex',c:524}, especes:{M:{nom:'Mg',r:160,teinte:'metal'}},

@@ -61,6 +61,6 @@ def ecrire(objets, chemin):
 if __name__ == '__main__':
     sortie = os.path.join(ICI, '..', 'vues'); os.makedirs(sortie, exist_ok=True)
     for page, rect, nom, f, n, up in B.AJOUTS():
-        if len(sys.argv) > 1 and nom not in sys.argv[1:]: continue
+        if nom == 'empilement_AB' or (len(sys.argv) > 1 and nom not in sys.argv[1:]): continue   # AB : pas utile sur le site (ABA suffit)
         ch = os.path.join(sortie, nom + '.glb'); ecrire(f(), ch)
         print(f'{nom:20s} {os.path.getsize(ch) / 1024:7.0f} Ko  vue n={n} up={up}')
