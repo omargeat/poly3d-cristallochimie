@@ -107,7 +107,7 @@ def AJOUTS():
       (6,[398,287,618,478],'cscl_plan_diagonal',N.cscl_plan_diagonal,*DIAG),
       (6,[31.7,18,231.7,230],'nacl_plan_face',N.nacl_plan_face,*FACE),
       (6,[262,22,448,218],'nacl_compact',N.nacl_compact,D,(0,0,1)),
-      (8,[483,148,651,335],'caf2_petits_cubes',N.caf2_cubes,D,(0,0,1)),
+      (8,[483,148,645,335],'caf2_petits_cubes',N.caf2_cubes,D,(0,0,1)),
     ]
 # marge supplémentaire autour du modèle (>1 : modèle plus petit dans son cadre) : {nom: facteur}
 MARGE={'empilement_AB':1.2,'empilement_ABC':1.2,'cfc_compact':1.402,'cc_compact':1.493}   # cfc/cc compacts : taille validée conservée
