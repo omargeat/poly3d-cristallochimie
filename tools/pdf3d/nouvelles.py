@@ -159,7 +159,7 @@ def zns_tangence():
          groupe('Ions '+n1+' (autres)',c1,[sph(p,r1*k,32) for p in coins()+faces() if p!=(0,0,0)],op=.15),
          groupe('Ions '+n2+' (autres)',c2,[sph(p,r2*k,32) for p in zn[1:]],op=.15),
          groupe('Cadre',b.ARETES,[cyl(p,q,.008) for p in coins() for q in coins() if sum(abs(np.subtract(p,q)))==1 and p<q]),
-         groupe('Diagonale du cube',b.ARETES,[cyl((0,0,0),(1,1,1),.004)])]
+         groupe('Grande diagonale a√3 (pointillés)',b.ARETES,[cyl(np.ones(3)*t,np.ones(3)*min(t+.035,1),.006) for t in np.arange(0,1,.06)])]
     return centrer(out)
 
 # ---------- sphères dures coupées par une maille quelconque (parallélépipède) ----------
