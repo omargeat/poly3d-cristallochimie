@@ -11,7 +11,8 @@ def cyl(p,q,r,n=10): return b.cylindre(np.asarray(p,float)*A,np.asarray(q,float)
 def groupe(nom,coul,morceaux,op=None):
     t=(nom,b.rgb(coul),*b.fusion(morceaux)); return t+(op,) if op else t
 def centrer(objs):
-    allv=np.vstack([o[2] for o in objs]); c=(allv.min(0)+allv.max(0))/2
+    # boîte des seuls sommets utilisés par des faces (les sphères coupées gardent des sommets inutilisés)
+    allv=np.vstack([o[2][np.unique(o[4])] for o in objs]); c=(allv.min(0)+allv.max(0))/2
     return [(o[0],o[1],o[2]-c,*o[3:]) for o in objs]
 
 # ---------- empilements compacts (sphères jointives de diamètre 1) ----------
@@ -131,16 +132,67 @@ def caf2_cubes():
     return centrer(out)
 
 # ---------- coupes planes (figures 2D du poly) : seulement les ions du plan, et le cadre ----------
-def plan(especes, cadre):
+def plan(especes, cadre, fantomes=()):
+    """especes : ions du plan, opaques ; fantomes : les autres ions de la maille, très transparents."""
     out=[groupe(nom,coul,[sph(p,r,32) for p in pos]) for nom,coul,r,pos in especes]
+    out+=[groupe(nom+' (hors du plan)',coul,[sph(p,r,32) for p in pos],op=.15) for nom,coul,r,pos in fantomes if pos]
     out.append(groupe('Cadre',b.ARETES,[cyl(cadre[k],cadre[(k+1)%len(cadre)],.008) for k in range(len(cadre))]))
     return centrer(out)
 def cscl_plan_diagonal():
     S=fiche('cscl'); sps=list(S['especes']); cl=[sp for sp in sps if sp.startswith('Cl')][0]; cs=[sp for sp in sps if sp!=cl][0]
     i1,i2=ion(S,cl),ion(S,cs); k=(S3/2)/(i1[2]+i2[2])
     return plan([('Ions '+i1[0],i1[1],i1[2]*k,[(0,0,0),(1,1,0),(0,0,1),(1,1,1)]),('Ions '+i2[0],i2[1],i2[2]*k,[(.5,.5,.5)])],
-                [(0,0,0),(1,1,0),(1,1,1),(0,0,1)])
+                [(0,0,0),(1,1,0),(1,1,1),(0,0,1)],
+                fantomes=[('Ions '+i1[0],i1[1],i1[2]*k,[(1,0,0),(0,1,0),(1,0,1),(0,1,1)])])
 def nacl_plan_face():
     S=fiche('nacl'); (n1,c1,r1),(n2,c2,r2)=ion(S,'Cl'),ion(S,'Na')
+    hors=lambda L:[p for p in L if abs(p[1])>1e-9]
     return plan([('Ions '+n1,c1,r1,[(0,0,0),(1,0,0),(0,0,1),(1,0,1),(.5,0,.5)]),('Ions '+n2,c2,r2,[(.5,0,0),(.5,0,1),(0,0,.5),(1,0,.5)])],
-                [(0,0,0),(1,0,0),(1,0,1),(0,0,1)])
+                [(0,0,0),(1,0,0),(1,0,1),(0,0,1)],
+                fantomes=[('Ions '+n1,c1,r1,hors(coins()+faces())),('Ions '+n2,c2,r2,hors(aretes_mil()+[(.5,.5,.5)]))])
+
+# ---------- sphères dures coupées par une maille quelconque (parallélépipède) ----------
+def sphere_coupee_maille(c, r, M, n=40, nr_=8, nt=96):
+    """Sphère de centre c (cartésien, unité a) et rayon r, coupée par la maille de vecteurs colonnes M ;
+    les coupes sont bouchées par des disques plats, orientés vers l'extérieur."""
+    Mi=np.linalg.inv(M); c=np.asarray(c,float); e=1e-6
+    V,N,F=b.sphere(c*A,r*A,n)
+    frac=lambda P:(Mi@(np.asarray(P)/A).T).T
+    garde=[t for t in F if np.all((-e<=frac(V[t].mean(0)[None])[0])&(frac(V[t].mean(0)[None])[0]<=1+e))]
+    morceaux=[(V,N,np.array(garde))] if garde else []
+    for ax in range(3):
+        o=[k for k in range(3) if k!=ax]; nrm=np.cross(M[:,o[0]],M[:,o[1]]); nrm/=np.linalg.norm(nrm)
+        if nrm.dot(M[:,ax])<0: nrm=-nrm          # normale dirigée vers les fractions croissantes de l'axe
+        for s in (0,1):
+            p0=M[:,ax]*s; d=(c-p0).dot(nrm)
+            if abs(d)>=r: continue
+            rho=math.sqrt(r*r-d*d); cc=c-d*nrm; out=nrm if s else -nrm
+            u=M[:,o[0]]/np.linalg.norm(M[:,o[0]]); v=np.cross(nrm,u)
+            pts=[(cc+rho*i/nr_*(math.cos(2*math.pi*j/nt)*u+math.sin(2*math.pi*j/nt)*v))*A for i in range(nr_+1) for j in range(nt)]
+            pts=np.array(pts); tris=[]
+            for i in range(nr_):
+                for j in range(nt):
+                    a0,a1=i*nt+j,i*nt+(j+1)%nt; b0,b1=a0+nt,a1+nt
+                    for t in ((a0,b0,a1),(a1,b0,b1)):
+                        f=frac(pts[list(t)].mean(0)[None])[0]
+                        if all(-e<=f[k]<=1+e for k in o):
+                            g=np.cross(pts[t[1]]-pts[t[0]],pts[t[2]]-pts[t[0]])
+                            tris.append(t if g.dot(out)>0 else (t[0],t[2],t[1]))
+            if tris: morceaux.append((pts,np.array([out]*len(pts)),np.array(tris)))
+    return morceaux
+
+def hc_tangence():
+    """Maille hc à 8 sommets pour montrer a = 2R : sphères entières et opaques de rayon R = a/2.
+    Chaque base est un losange formé de deux triangles équilatéraux d'atomes tangents (côtés et petite diagonale = a = 2R) ;
+    l'atome B touche les trois atomes du dessous et les trois du dessus. Un point noir marque chaque contact."""
+    ca=math.sqrt(8/3); M=np.array([[1,0,0],[-.5,S3/2,0],[0,0,ca]]).T      # colonnes : a1, a2, c
+    cart=lambda f:M@np.asarray(f,float)
+    F=[(i,j,k) for i in (0,1) for j in (0,1) for k in (0,1)]
+    aretes=[(p,q) for p in F for q in F if p<q and sum(abs(np.subtract(p,q)))==1]
+    contacts=[(p,q) for p,q in aretes if p[2]==q[2]]+[((0,0,k),(1,1,k)) for k in (0,1)]     # côtés + petite diagonale des bases
+    Bf=(2/3,1/3,1/2); contacts+=[(Bf,(i,j,k)) for k in (0,1) for i,j in ((0,0),(1,0),(1,1))]
+    out=[groupe('Atomes couche A',COUCHE['A'],[sph(cart(p),.5,40) for p in F]),
+         groupe('Atome couche B',COUCHE['B'],[sph(cart(Bf),.5,40)]),
+         groupe('Aretes de la maille',b.ARETES,[cyl(cart(p),cart(q),.008) for p,q in aretes]),
+         groupe('Points de contact','#111111',[sph((cart(p)+cart(q))/2,.04,16) for p,q in contacts])]
+    return centrer(out)

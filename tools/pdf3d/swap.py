@@ -7,14 +7,14 @@ from pypdf.generic import (DecodedStreamObject, NameObject, ArrayObject, FloatOb
                            DictionaryObject, TextStringObject, BooleanObject)
 
 N_=NameObject
-def vue(R, n=(1,.5,.4), up=(0,0,1), co=None):
+def vue(R, n=(1,.5,.4), up=(0,0,1), co=None, decal=(0,0)):
     n=np.array(n,float); n/=np.linalg.norm(n); z=-n
     up=np.array(up,float); y=up-up.dot(z)*z; y/=np.linalg.norm(y); x=np.cross(y,z)
-    co=co or R/math.sin(math.radians(15))*1.02; pos=co*n
+    co=co or R/math.sin(math.radians(15))*1.02; pos=co*n-decal[0]*x-decal[1]*y   # decal : déplace le modèle dans le cadre (unités du modèle)
     return [*x,*y,*z,*pos], co
 
-def dico_vue(R,n,up=(0,0,1),fov=30,co=None):
-    c2w,co=vue(R,n,up,co)
+def dico_vue(R,n,up=(0,0,1),fov=30,co=None,decal=(0,0)):
+    c2w,co=vue(R,n,up,co,decal)
     return DictionaryObject({
         N_('/Type'):N_('/3DView'), N_('/XN'):TextStringObject('Vue du site'), N_('/IN'):TextStringObject(str(uuid.uuid4())),
         N_('/MS'):N_('/M'), N_('/C2W'):ArrayObject(FloatObject(round(x,6)) for x in c2w), N_('/CO'):FloatObject(round(co,4)),
@@ -23,8 +23,8 @@ def dico_vue(R,n,up=(0,0,1),fov=30,co=None):
         N_('/LS'):DictionaryObject({N_('/Type'):N_('/3DLightingScheme'),N_('/Subtype'):N_('/Headlamp')}),
         N_('/RM'):DictionaryObject({N_('/Type'):N_('/3DRenderMode'),N_('/Subtype'):N_('/Solid')})})
 
-def annotation(w, page, rect, f, R, n, up, nm, ap, fov=30, co=None):
-    v=w._add_object(dico_vue(R,n,up,fov,co))
+def annotation(w, page, rect, f, R, n, up, nm, ap, fov=30, co=None, decal=(0,0)):
+    v=w._add_object(dico_vue(R,n,up,fov,co,decal))
     js=DecodedStreamObject(); js.set_data(b'runtime.setCurrentTool(runtime.TOOL_NAME_SPIN);')
     s=DecodedStreamObject(); s.set_data(open(f,'rb').read())
     s.update({N_('/Type'):N_('/3D'),N_('/Subtype'):N_('/U3D'),N_('/OnInstantiate'):w._add_object(js),
@@ -95,11 +95,14 @@ def remplacer(src, dst, carte, ajouts=(), textes=()):
         page=w.pages[pg-1]
         if '/Annots' not in page: page[N_('/Annots')]=ArrayObject()
         ap=apparence_vide(w,rect); poser_icone(w,page,rect,icone)
-        fov,co=30,None
+        fov,co,decal=30,None,(0,0)
         if 'pt_par_unite' in opt:   # échelle imposée (ex. pour aligner les couches sur les lettres du poly)
             fov=opt.get('fov',10); demi=min(rect[2]-rect[0],rect[3]-rect[1])/2
             co=demi/(opt['pt_par_unite']*math.tan(math.radians(fov/2)))
-        page['/Annots'].get_object().append(annotation(w,page,ArrayObject(FloatObject(x) for x in rect),f,R,n,up,nm,ap,fov,co))
+            if 'centre' in opt:   # centre voulu du modèle sur la page (points PDF), s'il diffère du centre du cadre
+                cx,cy=(rect[0]+rect[2])/2,(rect[1]+rect[3])/2
+                decal=((opt['centre'][0]-cx)/opt['pt_par_unite'],(opt['centre'][1]-cy)/opt['pt_par_unite'])
+        page['/Annots'].get_object().append(annotation(w,page,ArrayObject(FloatObject(x) for x in rect),f,R,n,up,nm,ap,fov,co,decal))
         print('ajouté',pg,nm,f)
     # recopie dans un PDF neuf : seuls les objets encore utilisés (donc pas les anciens modèles) sont gardés
     import io

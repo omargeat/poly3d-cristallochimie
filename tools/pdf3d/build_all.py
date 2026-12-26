@@ -96,28 +96,33 @@ def AJOUTS():
     D,HX,DESSUS,COTE,FACE,DIAG=(1,.5,.4),(.866,.5,.4),((0,0,1),(0,1,0)),((0,-1,0),(0,0,1)),((0,-1,0),(0,0,1)),((1,-1,0),(0,0,1))
     return [
       (1,[168,345,288,490],'empilement_AB',lambda:N.empilement('AB'),*DESSUS),
-      (1,[478,390,600,485],'empilement_ABA',lambda:N.empilement('ABA'),*COTE),
-      (1,[296,85,438,299],'maille_triple_hc',N.maille_triple,HX,(0,0,1)),
+      (1,[474,365,578,505],'empilement_ABA',lambda:N.empilement('ABA'),*COTE),
+      (1,[282,106,444,316],'maille_triple_hc',N.maille_triple,(1,0,.4),(0,0,1)),   # vue le long de x : hexagone vu sur sa largeur entre côtés (a√3), plus étroite
+      (1,[560,150,705,275],'hc_tangence',N.hc_tangence,(0,0,1),(.866,.5,0)),   # sur la figure G1/G2 : tangence des atomes dans la maille à 8 sommets
       (2,[176,372,304,500],'empilement_ABC',lambda:N.empilement('ABC'),*DESSUS),
       (2,[485,368.15,591,515.15],'empilement_ABCA',lambda:N.empilement('ABCA'),*COTE),
       (2,[315,168,500,340],'cfc_couches',N.cfc_couches,D,(0,0,1)),
       (2,[350,8,525,162],'cfc_compact',N.cfc_compact,D,(0,0,1)),
       (3,[252,285.4,446,486],'cc_couches',N.cc_couches,*DESSUS),
       (3,[284,8,452,178],'cc_compact',N.cc_compact,D,(0,0,1)),
-      (6,[395,290,668,490],'cscl_plan_diagonal',N.cscl_plan_diagonal,*DIAG),
-      (6,[40,42,218,222],'nacl_plan_face',N.nacl_plan_face,*FACE),
+      (6,[398,287,618,478],'cscl_plan_diagonal',N.cscl_plan_diagonal,*DIAG),
+      (6,[31.7,18,231.7,230],'nacl_plan_face',N.nacl_plan_face,*FACE),
       (6,[262,22,448,218],'nacl_compact',N.nacl_compact,D,(0,0,1)),
-      (8,[483,148,693,335],'caf2_petits_cubes',N.caf2_cubes,D,(0,0,1)),
+      (8,[483,148,651,335],'caf2_petits_cubes',N.caf2_cubes,D,(0,0,1)),
     ]
 # marge supplémentaire autour du modèle (>1 : modèle plus petit dans son cadre) : {nom: facteur}
-MARGE={'empilement_AB':1.2,'empilement_ABC':1.2}
+MARGE={'empilement_AB':1.2,'empilement_ABC':1.2,'cfc_compact':1.402,'cc_compact':1.493}   # cfc/cc compacts : taille validée conservée
 # échelle imposée {nom: options} : pt_par_unite = points PDF par unité du modèle (diamètre d'un atome = 100 unités)
 # ABCA : les lettres A C B A du poly sont espacées de 24 pt, l'écart entre couches vaut 81,6 unités -> 0,294 pt/unité ;
 # le cadre est centré verticalement sur le milieu des lettres (y = 441 pt)
-ECHELLE={'empilement_ABCA':{'pt_par_unite':24/81.65,'fov':10},
+ECHELLE={'empilement_ABA':{'pt_par_unite':27.8/81.65,'fov':10},   # p1 : lettres A B A espacées de 27,8 pt, centrées en y = 435
+         'maille_triple_hc':{'pt_par_unite':0.54,'fov':10},   # p1 : la maille entière (rayon 145 unités) tient dans le demi-cadre de 81 pt en toute rotation ; couche B face à son étiquette
+         'cscl_plan_diagonal':{'pt_par_unite':0.82,'fov':10},   # p6 : cadre a√2 × a du dessin (127,5 × 99 pt), centré en (508 ; 382)
+         'nacl_plan_face':{'pt_par_unite':0.9,'fov':10},        # p6 : carré du dessin de côté a = 105 pt, centré en (131,7 ; 124)
+         'empilement_ABCA':{'pt_par_unite':24/81.65,'fov':10},
          'cc_couches':{'pt_par_unite':0.5,'fov':10}}   # p3 : grille centrée sur les cercles (349 ; 385,7), assez petite pour tourner sans sortir du cadre
 # position du symbole 3D quand celle par défaut (à gauche du coin bas gauche) ne convient pas : {nom: (x, y)}
-ICONES={'cc_couches':(448,287)}
+ICONES={'cc_couches':(448,287),'maille_triple_hc':(256,107)}
 # textes du poly à déplacer pour qu'ils ne soient pas masqués par la 3D : (page, avant, après) dans le flux de la page
 TEXTES=[(1,b'13 0 0 13 256.0025 371.04 Tm',b'13 0 0 13 296.0025 371.04 Tm'),   # p1 « Couche A/B (trait …) » : +40 pt
         (2,b'13 0 0 13 256.0025 389.52 Tm',b'13 0 0 13 306.0025 389.52 Tm'),   # p2 « Couche A/B (trait …) » : +50 pt
@@ -131,11 +136,19 @@ if __name__=='__main__':
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
         R=float(max(np.linalg.norm(x[2],axis=1).max() for x in o))
         carte[k]=(f'u3d/{nom}.u3d',R,(.866,.5,.4) if nom in HEX else (1,.5,.4))
+    # même échelle pour deux figures voisines : {figure à ajuster: figure de référence} (page 4 : sites du hc)
+    from pypdf import PdfReader
+    def cote_min(k):
+        for a in PdfReader(sys.argv[1] if len(sys.argv)>2 else 'poly.pdf').pages[k[0]-1]['/Annots']:
+            a=a.get_object()
+            if str(a.get('/NM'))==k[1]: r=[float(x) for x in a['/Rect']]; return min(r[2]-r[0],r[3]-r[1])
+    for ka,kr in {(4,'3D1'):(4,'3D2')}.items():   # l'échelle d'Acrobat vaut (côté min / 2) / (R / sin15) : on égalise côté/R
+        f,R,n=carte[ka]; carte[ka]=(f,carte[kr][1]*cote_min(ka)/cote_min(kr),n)
         print(k,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko R=',round(R))
     ajouts=[]
     for pg,rect,nom,f,n,up in AJOUTS():
         o=f(); idtf.ecrire(o,f'u3d/{nom}.idtf')
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
-        R=float(max(np.linalg.norm(x[2],axis=1).max() for x in o))*MARGE.get(nom,1)
+        R=float(max(np.linalg.norm(x[2][np.unique(x[4])],axis=1).max() for x in o))*MARGE.get(nom,1)   # sommets utilisés seulement
         ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom,ICONES.get(nom),ECHELLE.get(nom,{}))); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
     remplacer(sys.argv[1],sys.argv[2],carte,ajouts,TEXTES)
