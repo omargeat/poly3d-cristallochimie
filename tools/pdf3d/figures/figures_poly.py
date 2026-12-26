@@ -422,7 +422,7 @@ COINS = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
 def cfc_compact_persp(bbox):
     r = S2 / 4; C = COINS + [p for p in [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1)] if sorted(p).count(.5) == 2]
     L = dict(LETTRES_CUBE); L['F'] = ((1, 0, 1), (8, -10))
-    return compact_rt_fig(bbox, C, r, [((0, 0, 0), (1, 0, 1))], L, vue=(.567, -.767, .301), faces_seules=True)
+    return compact_rt_fig(bbox, C, r, [((0, 0, 0), (1, 0, 1))], L, vue=(.567, -.767, .301))
 
 def cc_compact_persp(bbox):
     r = S3 / 4; C = COINS + [(.5, .5, .5)]

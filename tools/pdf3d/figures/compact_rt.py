@@ -45,4 +45,4 @@ def dessiner_rt(ax, sc, centres, r, T2, gris=(), lw=.9, N=1500, faces_seules=Fal
         for cont in measure.find_contours(m, .5):
             if len(cont) < 4: continue
             cont = measure.approximate_polygon(cont - 1, .6)
-            ax.add_patch(MPoly(pix(cont), closed=True, fc=fc, ec='black', lw=lw, joinstyle='round', zorder=.5))
+            ax.add_patch(MPoly(pix(cont), closed=True, fc=fc, ec='black', lw=lw if kind else lw * .65, joinstyle='round', zorder=.6 if kind else .5))
