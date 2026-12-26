@@ -88,6 +88,9 @@ PLAN={ (1,'3D1'):('hc',simple('hc')), (2,'3D1'):('cfc',simple('cfc')), (3,'3D1')
        (7,'3D1'):('zns',simple('zns')), (7,'3D2'):('wurtzite',simple('wurtzite')),
        (8,'3D1'):('caf2',simple('caf2')), (9,'3D1'):('diamant',simple('diamant')), (9,'3D2'):('graphite',simple('graphite'))}
 HEX={'hc','hc_tetra','hc_octa','wurtzite','graphite'}
+# vue de départ alignée sur le dessin 2D du poly (x vers la droite, y en profondeur, z en haut) : sinon un quart de tour
+# autour de z fait passer les atomes des sites Td occupés aux sites vides (blende, diamant)
+VUE_DESSIN={'zns':(.43,-1,.3),'diamant':(.43,-1,.3)}
 
 # figures qui n'avaient pas de 3D : (page, cadre en points PDF, nom, constructeur, direction de vue, haut de l'écran)
 def AJOUTS():
@@ -138,7 +141,7 @@ if __name__=='__main__':
         o=f(); idtf.ecrire(o,f'u3d/{nom}.idtf')
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
         R=float(max(np.linalg.norm(x[2],axis=1).max() for x in o))
-        carte[k]=(f'u3d/{nom}.u3d',R,(.866,.5,.4) if nom in HEX else (1,.5,.4))
+        carte[k]=(f'u3d/{nom}.u3d',R,VUE_DESSIN.get(nom,(.866,.5,.4) if nom in HEX else (1,.5,.4)))
     # même échelle pour deux figures voisines : {figure à ajuster: figure de référence} (page 4 : sites du hc)
     from pypdf import PdfReader
     def cote_min(k):

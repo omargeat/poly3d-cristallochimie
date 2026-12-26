@@ -217,10 +217,8 @@ def zns_blende(bbox):
                        ((a, a, 0), (a, a, 1)), ((a, 0, a), (a, 1, a)), ((0, a, a), (1, a, a))]:
             sc.trait(p, q, lw=.6, ls=TIRETS, prof=1e7)
     S = [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1) if sorted((x, y, z)).count(.5) in (0, 2)]
-    # même orientation que la figure 3D (repère du site : x vers soi, y à droite, z en haut) : point du site (x, y, z) -> dessin (y, 1 - x, z)
-    M = lambda p: (p[1], 1 - p[0], p[2])
-    Zn = [M(p) for p in [(.25, .25, .25), (.75, .75, .25), (.75, .25, .75), (.25, .75, .75)]]
-    tet = [M(p) for p in [(1, .5, 0), (.5, 1, 0), (.5, .5, .5), (1, 1, .5)]]          # tétraèdre de S²⁻ autour du Zn²⁺ (¾, ¾, ¼) du site, à l'avant en bas
+    Zn = [(.25, .25, .25), (.75, .75, .25), (.75, .25, .75), (.25, .75, .75)]
+    tet = [(0, 0, 0), (.5, .5, 0), (.5, 0, .5), (0, .5, .5)]          # tétraèdre de S²⁻ autour du Zn²⁺ en (¼, ¼, ¼)
     for i in range(4):
         for j in range(i + 1, 4): sc.trait(tet[i], tet[j], lw=2.0)
     for s in S: sc.atome(s, .11, 'blanc')
@@ -267,8 +265,7 @@ def diamant(bbox):
     cube(sc, lw=.8, tout='--')
     for (p, q) in [((0, 0, 0), (1, 0, 0))]: pass
     C1 = [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1) if sorted((x, y, z)).count(.5) in (0, 2)]
-    M = lambda p: (p[1], 1 - p[0], p[2])   # même orientation que la figure 3D (site : x vers soi, y à droite) -> dessin
-    C2 = [M(p) for p in [(.25, .25, .25), (.75, .75, .25), (.75, .25, .75), (.25, .75, .75)]]
+    C2 = [(.25, .25, .25), (.75, .75, .25), (.75, .25, .75), (.25, .75, .75)]
     for a in C2:
         for b in C1:
             if abs(np.linalg.norm(np.subtract(a, b)) - S3 / 4) < 1e-9: sc.trait(a, b, lw=2.2)
