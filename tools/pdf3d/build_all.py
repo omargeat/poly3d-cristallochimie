@@ -121,7 +121,9 @@ ECHELLE={'empilement_ABA':{'pt_par_unite':27.8/81.65,'fov':10},   # p1 : lettres
          'empilement_ABCA':{'pt_par_unite':24/81.65,'fov':10},
          'cc_couches':{'pt_par_unite':0.5,'fov':10}}   # p3 : grille centrée sur les cercles (349 ; 385,7), assez petite pour tourner sans sortir du cadre
 # figures 3D d'origine dont l'image (scan) a été redessinée dans la page : leur apparence devient transparente
-POSTERS_REDESSINES={(5,'3D1'),(5,'3D2'),(6,'3D1'),(6,'3D2'),(7,'3D1'),(7,'3D2'),(8,'3D1'),(9,'3D1'),(9,'3D2')}
+POSTERS_REDESSINES={(5,'3D1'):None,(5,'3D2'):None,(6,'3D1'):None,(6,'3D2'):None,(7,'3D1'):None,(7,'3D2'):None,(8,'3D1'):None,(9,'3D1'):None,(9,'3D2'):None,
+    # figures d'Olivier redessinées (déc. 2026) : symbole 3D à la place qu'il avait dans l'image d'origine (points PDF), ou aucun (déjà dans la page)
+    (1,'3D1'):(36.0,70.0),(2,'3D1'):(41.7,168.3),(3,'3D1'):(48.3,126.0),(4,'3D1'):False,(4,'3D2'):False}
 # position du symbole 3D quand celle par défaut (à gauche du coin bas gauche) ne convient pas : {nom: (x, y)}
 ICONES={'cc_couches':(448,287),'maille_triple_hc':(256,107)}
 # textes du poly à déplacer pour qu'ils ne soient pas masqués par la 3D : (page, avant, après) dans le flux de la page

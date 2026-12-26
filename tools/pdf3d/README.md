@@ -44,7 +44,10 @@ PDF d'origine.
 Les figures scannées des anciens manuels sont redessinées au trait, à partir de la géométrie exacte
 (rayons réels, mêmes conventions que la 3D) : empilements vus de côté, sphères dures du cfc et du cc,
 grande figure des sites du hc, sites du cfc (a et b), CsCl, NaCl, ZnS blende et wurtzite, CaF₂ (deux
-représentations), diamant, graphite. Les figures qu'Olivier a faites lui-même ne sont pas touchées.
+représentations), diamant, graphite. En décembre 2026, les dernières figures en image (JPEG ou bitmap) ont aussi été redessinées
+à l'identique, pour être nettes partout (aperçu du Mac, navigateurs) : mailles simple et triple du hc (p1), maille cfc et couches A/B/C
+(p2), maille cc (p3), prismes des sites du hc (p4), tableau périodique des électronégativités (p10, `figs2.py` et `couleurs_p10.json`).
+Il ne reste en image que le QR code de la page 1.
 
 - `scene.py` : petit moteur de dessin (projection cavalière ou orthographique, de l'arrière vers l'avant).
 - `figures_poly.py` : une fonction par figure.

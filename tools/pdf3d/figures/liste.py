@@ -1,4 +1,5 @@
 import figures_poly as FP
+import figs2 as F2   # figures d'Olivier encore en image (JPEG ou bitmap), redessinées à l'identique
 def icone(b): return (b[0]+26, b[1], b[2], b[3])   # place pour le symbole 3D en bas à gauche
 FIGS = [
  # (nom, page, cadre, fonction de dessin, remplace : 'image' xref ou ('poster', NM))
@@ -22,6 +23,16 @@ FIGS = [
  ('caf2_lettres',   8, [40,178,370,438],  None, ('poster','3D1')),
  ('diamant',        9, [10,241,345,533],  None, ('poster','3D1')),
  ('graphite',       9, [359,1,704,287],   None, ('poster','3D2')),
+
+ # figures d'Olivier redessinées à l'identique (décembre 2026) : cadre = zone de l'image d'origine
+ ('p1_simple',      1, [30,65,210,300],   F2.p1_simple,   ('poster','3D1')),
+ ('p1_triple',      1, [210,80,445,305],  F2.p1_triple,   ('image',28)),
+ ('p2_cfc',         2, [30,100,255,345],  F2.p2_cfc,      ('poster','3D1')),
+ ('p2_couches',     2, [310,165,560,340], F2.p2_couches,  ('image',63)),
+ ('p3_cc',          3, [20,112,235,340],  F2.p3_cc,       ('poster','3D1')),
+ ('p4_tetra',       4, [30,20,250,255],   F2.p4_tetra,    ('image',137)),
+ ('p4_octa',        4, [470,20,690,255],  F2.p4_octa,     ('image',139)),
+ ('p10_tableau',   10, [0,0,720,540],     F2.p10_tableau, ('image',207)),
 ]
 F = {'cfc_persp':FP.cfc_compact_persp,'cfc_face':FP.cfc_face,'cc_persp':FP.cc_compact_persp,'cc_coupe':FP.cc_coupe,
      'hc_sites':lambda b:FP.hc_sites(b,492),'nacl_face':FP.nacl_face,'nacl_compact':FP.nacl_compact,'caf2_cubes':FP.caf2_cubes,

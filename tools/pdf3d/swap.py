@@ -87,7 +87,9 @@ def remplacer(src, dst, carte, ajouts=(), textes=(), nouvelles_apparences=()):
             if k not in carte: continue
             f,R,n=carte[k]
             if k in nouvelles_apparences:   # figure redessinée dans la page : apparence transparente + symbole 3D
-                rect=[float(x) for x in old['/Rect']]; ap=apparence_vide(w,rect); poser_icone(w,page,rect,(rect[0]+2,rect[1]+2))
+                rect=[float(x) for x in old['/Rect']]; ap=apparence_vide(w,rect)
+                pos=nouvelles_apparences.get(k) if isinstance(nouvelles_apparences,dict) else None
+                if pos is not False: poser_icone(w,page,rect,pos or (rect[0]+2,rect[1]+2))
             else: ap=old['/AP']
             annots[idx]=annotation(w,page,old['/Rect'],f,R,n,(0,0,1),str(old['/NM']),ap)
             print('remplacé',k,f)
