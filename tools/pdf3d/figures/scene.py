@@ -70,7 +70,8 @@ class Scene:
                 d = prof if prof is not None else np.mean([self.P(p)[1] for p in pts])
                 objs.append((d, 'poly', [T(p) for p in pts], fc, ec, lw, ls, alpha, hatch))
             elif kind == 'marque':
-                _, p, forme, taille, k = it; objs.append((self.P(p)[1] - 1e-3, 'marque', T(p), forme, taille, k))
+                _, p, forme, taille, k = it; k = dict(k); pr = k.pop('prof', None)
+                objs.append((pr if pr is not None else self.P(p)[1] - 1e-3, 'marque', T(p), forme, taille, k))
             elif kind == 'cercle':
                 _, p, r, lw, ls = it; objs.append((self.P(p)[1], 'cercle', T(p), r * echelle, lw, ls))
             elif kind == 'texte':

@@ -319,7 +319,7 @@ def cfc_sites(bbox, type_):
     for p in at: sc.atome(p, .05, 'gris', lw=.7)
     if type_ == 'octa':
         for p in [(.5, .5, .5)] + [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1) if sorted((x, y, z)).count(.5) == 1]:
-            sc.marque(p, 'carre', 6.5)
+            sc.marque(p, 'carre', 6.5, prof=-1e9)
         for (p, q) in [((.5, 0, .5), (.5, 1, .5)), ((0, .5, .5), (1, .5, .5)), ((.5, .5, 0), (.5, .5, 1))]: sc.trait(p, q, lw=.6, ls=TIRETS, prof=1e7)
     else:
         cube(sc, o=(.25, .25, .25), L=.5, lw=.8)
@@ -379,7 +379,7 @@ def hc_sites(bbox, lettres_x):
     for i, j, k, n in faces:
         vis = n.dot(vue) > 0
         f = .45 + .55 * max(0, n.dot(lum)) if vis else .35
-        sc.poly([V[i], V[j], V[k]], fc=tuple(np.clip(np.array([.88, .24, .08]) * f, 0, 1)), ec='none', alpha=.92 if vis else .6, prof=-1e6 + (0 if vis else 1))
+        sc.poly([V[i], V[j], V[k]], fc=tuple(np.clip(np.array([.88, .24, .08]) * f, 0, 1)), ec='none', alpha=.42 if vis else .22, prof=-1e6 + (0 if vis else 1))
     vis_ar = {}
     for i, j, k, n in faces:
         for a_, b_ in ((i, j), (j, k), (k, i)):
@@ -401,42 +401,33 @@ def hc_sites(bbox, lettres_x):
 # ===================== sphères dures cfc et cc en perspective =====================
 VUE_COIN = (1, -1, .62)            # on regarde l'arête verticale BF ; faces visibles : y = 0, x = 1, z = 1
 FACES_VISIBLES = [(1, 0), (0, 1), (2, 1)]
-def compact_coin(centres, r, diagonales, lettres, interieur=()):
-    sc = Scene(VUE_COIN)
-    cube(sc, lw=1.0, tout='masque')
-    for ax_, s in FACES_VISIBLES:
-        u, v = [k for k in range(3) if k != ax_]
-        for c in centres:
-            d = abs(c[ax_] - s)
-            if d >= r: continue
-            rho = math.sqrt(r * r - d * d); seg = []
-            for t in np.linspace(0, 2 * math.pi, 160):
-                p = np.array(c, float); p[ax_] = s; p[u] += rho * math.cos(t); p[v] += rho * math.sin(t)
-                if -1e-9 <= p[u] <= 1 + 1e-9 and -1e-9 <= p[v] <= 1 + 1e-9: seg.append(p)
-                else:
-                    for a_, b_ in zip(seg[:-1], seg[1:]): sc.trait(a_, b_, lw=.9, prof=-1e6)
-                    seg = []
-            for a_, b_ in zip(seg[:-1], seg[1:]): sc.trait(a_, b_, lw=.9, prof=-1e6)
-    for c in interieur: sc.cercle(c, r, lw=.9)
+VUE_COMPACT = (.6, -.74, .33)        # vue des figures d'origine (ajustée sur les sommets du cube scanné)
+def compact_rt_fig(bbox, centres, r, diagonales, lettres, gris=(), vue=VUE_COMPACT, faces_seules=False):
+    from compact_rt import dessiner_rt
+    sc = Scene(vue)
+    cube(sc, lw=1.1, tout='masque')
     for p, q in diagonales: sc.trait(p, q, lw=.8, ls=TIRETS, prof=-2e6)
-    for t, (p, dd) in lettres.items(): sc.texte(p, t.strip(), dd, fontsize=11)
-    return sc
-
-LETTRES_CUBE = {'A': ((0, 0, 0), (-9, -2)), 'B': ((1, 0, 0), (0, -10)), 'C': ((1, 1, 0), (9, 0)), 'E': ((0, 0, 1), (-9, 2)),
-                'G': ((1, 1, 1), (9, 2)), 'H': ((0, 1, 1), (0, 9)), '$a$': ((.5, 0, 0), (-6, -9)), '$a$ ': ((1, .5, 0), (6, -9)), '$a$  ': ((1, 1, .5), (9, 0))}
-def cfc_compact_persp(bbox):
-    r = S2 / 4; C = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)] + [p for p in [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1)] if sorted(p).count(.5) == 2]
-    L = dict(LETTRES_CUBE); L['F'] = ((1, 0, 1), (7, -8))
-    sc = compact_coin(C, r, [((0, 0, 0), (1, 0, 1))], L)
-    def d(ax): e, cc = ajuster(sc, bbox, marge=14); sc.dessiner(ax, e, cc)
+    for t, (p, dd) in lettres.items(): sc.texte(p, t.strip(), dd, fontsize=12)
+    def d(ax):
+        e, cc = ajuster(sc, bbox, marge=14)
+        c0p = sum(sc.etendue()) / 2
+        T2 = lambda XY: (np.asarray(XY) - c0p) * e + np.asarray(cc)
+        dessiner_rt(ax, sc, centres, r, T2, gris=gris, faces_seules=faces_seules)
+        sc.dessiner(ax, e, cc)
     return d
+
+LETTRES_CUBE = {'A': ((0, 0, 0), (-10, -2)), 'B': ((1, 0, 0), (0, -11)), 'C': ((1, 1, 0), (10, 0)), 'E': ((0, 0, 1), (-10, 2)),
+                'G': ((1, 1, 1), (10, 2)), 'H': ((0, 1, 1), (0, 10)), '$a$': ((.5, 0, 0), (-6, -10)), '$a$ ': ((1, .5, 0), (7, -9)), '$a$  ': ((1, 1, .5), (10, 0))}
+COINS = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
+def cfc_compact_persp(bbox):
+    r = S2 / 4; C = COINS + [p for p in [(x, y, z) for x in (0, .5, 1) for y in (0, .5, 1) for z in (0, .5, 1)] if sorted(p).count(.5) == 2]
+    L = dict(LETTRES_CUBE); L['F'] = ((1, 0, 1), (8, -10))
+    return compact_rt_fig(bbox, C, r, [((0, 0, 0), (1, 0, 1))], L, vue=(.567, -.767, .301), faces_seules=True)
 
 def cc_compact_persp(bbox):
-    r = S3 / 4; C = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
-    L = dict(LETTRES_CUBE); L['$b$'] = ((0, .5, 1), (-6, 8))
-    sc = compact_coin(C, r, [((0, 0, 0), (1, 1, 1)), ((0, 0, 0), (1, 1, 0))], L, interieur=[(.5, .5, .5)])
-    def d(ax): e, cc = ajuster(sc, bbox, marge=14); sc.dessiner(ax, e, cc)
-    return d
+    r = S3 / 4; C = COINS + [(.5, .5, .5)]
+    L = dict(LETTRES_CUBE); L['$b$'] = ((0, .5, 1), (-6, 9))
+    return compact_rt_fig(bbox, C, r, [((0, 0, 0), (1, 1, 1)), ((0, 0, 0), (1, 1, 0))], L, gris=range(8), vue=(.605, -.715, .351))
 
 # ===================== sites du cfc, figures a) : octaèdres et tétraèdre =====================
 def cfc_sites_a(bbox, type_):
