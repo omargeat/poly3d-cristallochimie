@@ -103,7 +103,7 @@ def AJOUTS():
       (2,[315,168,500,340],'cfc_couches',N.cfc_couches,D,(0,0,1)),
       (2,[350,8,525,162],'cfc_compact',N.cfc_compact,D,(0,0,1)),
       (3,[252,285.4,446,486],'cc_couches',N.cc_couches,*DESSUS),
-      (3,[284,8,452,178],'cc_compact',N.cc_compact,D,(0,0,1)),
+      (3,[280,8,452,182],'cc_compact',N.cc_compact,D,(0,0,1)),
       (6,[398,287,618,478],'cscl_plan_diagonal',N.cscl_plan_diagonal,*DIAG),
       (6,[31.7,18,231.7,230],'nacl_plan_face',N.nacl_plan_face,*FACE),
       (6,[262,22,448,218],'nacl_compact',N.nacl_compact,D,(0,0,1)),

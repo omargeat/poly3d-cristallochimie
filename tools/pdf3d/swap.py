@@ -74,7 +74,7 @@ def modifier_texte(page, avant, apres):
     st=DecodedStreamObject(); st.set_data(data.replace(avant,apres)); page.replace_contents(st)
 
 # cadres 3D réduits pour laisser hors de la 3D le symbole posé dans la page (page 4 : symbole dans le coin bas droit) : (dx0, dy0, dx1, dy1) en points
-RECADRE={(1,'3D1'):(22.5,0,0,0),(2,'3D1'):(29,0,0,0),(3,'3D1'):(0,34,0,0)}
+RECADRE={(1,'3D1'):(22.5,0,0,0),(2,'3D1'):(29,0,0,0),(3,'3D1'):(0,34,0,0),(5,'3D1'):(0,0,4,6),(5,'3D2'):(0,0,4,0)}   # page 5 : lettres y et z des axes entièrement dans la 3D
 
 def remplacer(src, dst, carte, ajouts=(), textes=(), nouvelles_apparences=()):
     """carte : {(page, NM): (fichier_u3d, rayon, n)} pour les figures 3D existantes ;
