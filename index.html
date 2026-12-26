@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poly3D Cristallochimie</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="poly3d.css?v=22">
+<link rel="stylesheet" href="poly3d.css?v=23">
 </head>
 <body>
 <main class="home">
 <h1>Poly3D Cristallochimie</h1>
 <p>Structures cristallines du cours de L2, à manipuler en 3D sur téléphone, tablette ou ordinateur.</p>
-<a class="lien" href="scanner.html">Scanner une figure du poly</a>
+<a class="lien" id="scanner" href="scanner.html">Scanner une figure du poly</a>
+<script>/* le scanner ne sert que sur téléphone et tablette (écran tactile) : masqué sur ordinateur */
+if(window.matchMedia&&!matchMedia('(any-pointer: coarse)').matches) document.getElementById('scanner').hidden=true;</script>
 <div id="liste"></div>
 </main>
-<script src="structures.js?v=22"></script>
-<script src="poly3d.js?v=22"></script>
+<script src="structures.js?v=23"></script>
+<script src="poly3d.js?v=23"></script>
 </body>
 </html>
