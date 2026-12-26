@@ -265,9 +265,7 @@ function projector(){var M=mFromQ(q), pers=state.view==='free'&&state.persp, s=M
   return function(p){var z=M[6]*p[0]+M[7]*p[1]+M[8]*p[2], f=(pers?DIST/(DIST-z):1)*s;
     return {x:cx+(M[0]*p[0]+M[1]*p[1]+M[2]*p[2])*f, y:cy-(M[3]*p[0]+M[4]*p[1]+M[5]*p[2])*f, z:z, f:f};};}
 // demi-largeur à faire tenir dans la vue : rayon de la région dessinée plus le plus gros atome
-function fit(){var m=0, R=Rgeo; Object.keys(S.especes).forEach(function(sp){m=Math.max(m,radius(sp));});
-  ghosts.forEach(function(g){ if(g.etape===state.poly) R=Math.max(R,len(g.p));});   // sites sur les arêtes : on recule pour voir leurs atomes hors de la maille
-  return (R+m+.06)*1.06;}
+function fit(){var m=0; Object.keys(S.especes).forEach(function(sp){m=Math.max(m,radius(sp));}); return (Rgeo+m+.06)*1.06;}   // échelle de la maille, fixe (les sites des arêtes peuvent déborder un peu)
 // rayon dessiné, en unités de a : rayon réel en modèle compact, réduit en modèle éclaté
 function radius(sp){var r=S.especes[sp].r/S.a; return state.model==='compact'?r:.06+.2*r;}
 
