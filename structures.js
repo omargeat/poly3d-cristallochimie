@@ -29,7 +29,7 @@
      liaisons:[['M','M']],
      infos:'Z = 2 · coordinence 8 · compacité 0,68 · tangence selon la diagonale du cube'},
 
-    {id:'cfc', vues:[{f:'empilement_ABC',nom:'Empilement ABC',n:[0,0,1],up:[0,1,0]},{f:'empilement_ABCA',nom:'Empilement ABCA (de côté)',n:[0,-1,0],up:[0,0,1]},{f:'cfc_couches',nom:'Couches A, B, C dans le cube',n:[1,.5,.4],up:[0,0,1]},{f:'cfc_compact',nom:'Sphères dures',n:[1,.5,.4],up:[0,0,1]}],
+    {id:'cfc', vues:[{f:'empilement_ABCA',nom:'Empilement ABCA',n:[0,-1,0],up:[0,0,1]},{f:'cfc_couches',nom:'Couches A, B, C dans le cube',n:[1,.5,.4],up:[0,0,1]},{f:'cfc_compact',nom:'Sphères dures',n:[1,.5,.4],up:[0,0,1]}],
      nom:'Cubique à faces centrées', formule:'cfc', groupe:'Fm3̄m',
      resume:'Empilement compact ABCABC. Exemple : cuivre.',
      a:362, especes:{M:{nom:'Cu',r:128,teinte:'metal'}},
