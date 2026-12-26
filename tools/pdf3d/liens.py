@@ -5,8 +5,8 @@ Usage : python3 liens.py <PDF> (modifié sur place)"""
 import sys, pymupdf as fitz
 SITE = 'https://omargeat.github.io/poly3d-cristallochimie/'
 # figure 3D (nom de l'annotation) -> page du site
-CIBLE = {(1, '3D1'): 'hc.html', (1, 'Nempilement_AB'): 'hc.html', (1, 'Nempilement_ABA'): 'hc.html#empilement_ABA',
-         (1, 'Nmaille_triple_hc'): 'hc.html', (1, 'Nhc_tangence'): 'hc.html#hc_tangence',
+CIBLE = {(1, '3D1'): 'hc.html', (1, 'Nempilement_AB'): 'hc.html#empilement_ABA', (1, 'Nempilement_ABA'): 'hc.html#empilement_ABA',
+         (1, 'Nmaille_triple_hc'): 'hc.html#prisme', (1, 'Nhc_tangence'): 'hc.html#hc_tangence',
          (2, '3D1'): 'cfc.html', (2, 'Nempilement_ABC'): 'cfc.html', (2, 'Nempilement_ABCA'): 'cfc.html#empilement_ABCA',
          (2, 'Ncfc_couches'): 'cfc.html#cfc_couches', (2, 'Ncfc_compact'): 'cfc.html#cfc_compact',
          (3, '3D1'): 'cc.html', (3, 'Ncc_couches'): 'cc.html#cc_couches', (3, 'Ncc_compact'): 'cc.html#cc_compact',

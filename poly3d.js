@@ -50,6 +50,8 @@ var panel=h('section',{'class':'panel','aria-label':'Commandes'},
 var opts=panel.querySelector('#opts');
 (S.polyedres||[]).forEach(function(p,i){var b=h('button',{id:'o-poly'+i,'data-poly':i}); b.textContent=p.nom; opts.appendChild(b);});
 if(LARGE) opts.appendChild(h('button',{id:'o-prisme'})).textContent=LARGE.nom;
+// lien depuis le PDF du cours (symbole 3D de la maille triple) : hc.html#prisme ouvre directement le prisme hexagonal
+if(LARGE&&location.hash==='#prisme') setTimeout(function(){var b=document.getElementById('o-prisme'); if(b) b.click();},0);
 opts.appendChild(h('button',{id:'o-persp'},'Perspective'));
 opts.insertBefore(h('button',{id:'o-plan'},'Plan (hkl)'),opts.firstChild.nextSibling);
 // saisie des indices de Miller : une flèche au-dessus et une au-dessous de chaque indice
