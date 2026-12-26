@@ -28,7 +28,6 @@ FIGS = [
  ('p1_simple',      1, [30,65,210,300],   F2.p1_simple,   ('poster','3D1')),
  ('p1_triple',      1, [210,80,445,305],  F2.p1_triple,   ('image',28)),
  ('p2_cfc',         2, [30,100,255,345],  F2.p2_cfc,      ('poster','3D1')),
- ('p2_couches',     2, [310,165,560,340], F2.p2_couches,  ('image',63)),
  ('p3_cc',          3, [20,112,235,340],  F2.p3_cc,       ('poster','3D1')),
  ('p4_tetra',       4, [30,20,250,255],   F2.p4_tetra,    ('image',137)),
  ('p4_octa',        4, [470,20,690,255],  F2.p4_octa,     ('image',139)),

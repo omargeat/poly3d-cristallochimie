@@ -7,7 +7,8 @@ src = sys.argv[1]; dst = sys.argv[2]
 doc = fitz.open(src)
 images = sorted({rep[1] for *_, rep in dessins() if rep[0] == 'image'})
 images += [69, 71, 158, 186]
-images += [30, 59, 61, 131, 133, 26]   # 26 : symboles 3D de la page 4, reposés hors des cadres 3D par build_all.py   # flèche de la page 1, morceaux de la figure des couches (page 2), ombres des étiquettes de la page 4   # anciens scans cachés sous les figures 3D des pages 5 et 7, qui réapparaîtraient sous l'apparence transparente
+images += [30, 59, 61, 63, 131, 133, 26]   # 59, 61, 63 : morceaux d'image sous la figure des couches de la page 2 (la figure elle-même est déjà vectorielle)
+#   # 26 : symboles 3D de la page 4, reposés hors des cadres 3D par build_all.py   # flèche de la page 1, morceaux de la figure des couches (page 2), ombres des étiquettes de la page 4   # anciens scans cachés sous les figures 3D des pages 5 et 7, qui réapparaîtraient sous l'apparence transparente
 for xref in images:                        # l'image scannée disparaît de toutes les pages où elle était posée
     for pg in doc:
         if any(i[0] == xref for i in pg.get_images()): pg.delete_image(xref); break
