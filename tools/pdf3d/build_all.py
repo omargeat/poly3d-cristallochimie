@@ -121,6 +121,8 @@ ECHELLE={'empilement_ABA':{'pt_par_unite':27.8/81.65,'fov':10},   # p1 : lettres
          'nacl_plan_face':{'pt_par_unite':0.9,'fov':10},        # p6 : carré du dessin de côté a = 105 pt, centré en (131,7 ; 124)
          'empilement_ABCA':{'pt_par_unite':24/81.65,'fov':10},
          'cc_couches':{'pt_par_unite':0.5,'fov':10}}   # p3 : grille centrée sur les cercles (349 ; 385,7), assez petite pour tourner sans sortir du cadre
+# figures 3D d'origine dont l'image (scan) a été redessinée dans la page : leur apparence devient transparente
+POSTERS_REDESSINES={(5,'3D1'),(5,'3D2'),(6,'3D1'),(6,'3D2'),(7,'3D1'),(7,'3D2'),(8,'3D1'),(9,'3D1'),(9,'3D2')}
 # position du symbole 3D quand celle par défaut (à gauche du coin bas gauche) ne convient pas : {nom: (x, y)}
 ICONES={'cc_couches':(448,287),'maille_triple_hc':(256,107)}
 # textes du poly à déplacer pour qu'ils ne soient pas masqués par la 3D : (page, avant, après) dans le flux de la page
@@ -151,4 +153,4 @@ if __name__=='__main__':
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
         R=float(max(np.linalg.norm(x[2][np.unique(x[4])],axis=1).max() for x in o))*MARGE.get(nom,1)   # sommets utilisés seulement
         ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom,ICONES.get(nom),ECHELLE.get(nom,{}))); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
-    remplacer(sys.argv[1],sys.argv[2],carte,ajouts,TEXTES)
+    remplacer(sys.argv[1],sys.argv[2],carte,ajouts,TEXTES,POSTERS_REDESSINES)

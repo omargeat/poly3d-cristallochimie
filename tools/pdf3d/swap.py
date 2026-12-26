@@ -73,7 +73,7 @@ def modifier_texte(page, avant, apres):
     assert data.count(avant)==1, avant
     st=DecodedStreamObject(); st.set_data(data.replace(avant,apres)); page.replace_contents(st)
 
-def remplacer(src, dst, carte, ajouts=(), textes=()):
+def remplacer(src, dst, carte, ajouts=(), textes=(), nouvelles_apparences=()):
     """carte : {(page, NM): (fichier_u3d, rayon, n)} pour les figures 3D existantes ;
     ajouts : [(page, [x0,y0,x1,y1], fichier_u3d, rayon, n, up, nom)] pour les figures nouvelles."""
     w=PdfWriter(clone_from=src)
@@ -86,7 +86,10 @@ def remplacer(src, dst, carte, ajouts=(), textes=()):
             k=(pi+1,str(old['/NM']))
             if k not in carte: continue
             f,R,n=carte[k]
-            annots[idx]=annotation(w,page,old['/Rect'],f,R,n,(0,0,1),str(old['/NM']),old['/AP'])
+            if k in nouvelles_apparences:   # figure redessinée dans la page : apparence transparente + symbole 3D
+                rect=[float(x) for x in old['/Rect']]; ap=apparence_vide(w,rect); poser_icone(w,page,rect,(rect[0]+2,rect[1]+2))
+            else: ap=old['/AP']
+            annots[idx]=annotation(w,page,old['/Rect'],f,R,n,(0,0,1),str(old['/NM']),ap)
             print('remplacé',k,f)
     for pg,avant,apres in textes:
         modifier_texte(w.pages[pg-1],avant,apres); print('texte déplacé page',pg)

@@ -37,6 +37,18 @@ PDF d'origine.
   « 3D » en bas à gauche.
 - `swap.py` : remplace les modèles et les vues dans le PDF (bibliothèque pypdf).
 
+## Figures redessinées en vectoriel (`figures/`)
+
+Les figures scannées des anciens manuels sont redessinées au trait, à partir de la géométrie exacte
+(rayons réels, mêmes conventions que la 3D) : empilements vus de côté, sphères dures du cfc et du cc,
+grande figure des sites du hc, sites du cfc (a et b), CsCl, NaCl, ZnS blende et wurtzite, CaF₂ (deux
+représentations), diamant, graphite. Les figures qu'Olivier a faites lui-même ne sont pas touchées.
+
+- `scene.py` : petit moteur de dessin (projection cavalière ou orthographique, de l'arrière vers l'avant).
+- `figures_poly.py` : une fonction par figure.
+- `liste.py` : page, cadre et image remplacée pour chaque figure.
+- `compose.py` : supprime les scans du PDF et pose les figures vectorielles à leur place.
+
 ## Refaire le PDF
 
 Il faut le convertisseur IDTF → U3D, à compiler une fois à partir de
@@ -46,7 +58,8 @@ et installer `libjpeg-dev` sous Linux). Il exige la locale `en_US.UTF-8`.
 ```sh
 export IDTF_CONVERTER=/chemin/u3d-inst/bin/IDTFConverter
 export LD_LIBRARY_PATH=/chemin/u3d-inst/lib U3D_LIBDIR=/chemin/u3d-inst/lib
-python3 tools/pdf3d/build_all.py Docs_cours_cristallo_pdf3D_1.pdf poly_refait.pdf
+cd tools/pdf3d/figures && python3 compose.py ../../../Docs_cours_cristallo_pdf3D_1.pdf poly_vecto.pdf && cd -
+python3 tools/pdf3d/build_all.py tools/pdf3d/figures/poly_vecto.pdf poly_refait.pdf
 ```
 
 Les modèles intermédiaires sont écrits dans un dossier `u3d/` du dossier courant.
