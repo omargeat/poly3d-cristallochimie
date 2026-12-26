@@ -1,8 +1,10 @@
 """Modèles du site (vue éclatée) -> IDTF -> U3D pour PDF 3D. Repère du site (z vers le haut), a = 100."""
 import sys, os, subprocess, importlib.util, numpy as np
-R='/home/claude/omargeat/poly3d-cristallochimie'
-spec=importlib.util.spec_from_file_location('b',R+'/tools/build-ar.py'); b=importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
-CONV='/home/claude/ext/u3d-inst/bin/IDTFConverter'
+R=os.environ.get('POLY3D_DEPOT', os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # racine du dépôt du cours (pour tools/build-ar.py)
+b=None
+if os.path.exists(R+'/tools/build-ar.py') and os.path.exists(R+'/structures.js'):   # seulement pour le cours
+    spec=importlib.util.spec_from_file_location('b',R+'/tools/build-ar.py'); b=importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+CONV=os.environ.get('IDTF_CONVERTER','/home/claude/ext/u3d-inst/bin/IDTFConverter')   # convertisseur IDTF -> U3D (voir README)
 A=100.0
 NOMS={'aretes':'Aretes de la maille','liaisons':'Liaisons'}
 
@@ -52,5 +54,5 @@ if __name__=='__main__':
     for id_ in sys.argv[1:]:
         S=next(s for s in S_all if s['id']==id_); o=objets(S)
         ecrire(o,id_+'.idtf')
-        r=subprocess.run([CONV,'-input',id_+'.idtf','-output',id_+'.u3d'],capture_output=True,text=True,cwd='/home/claude/ext/u3d-inst/lib' if os.path.isdir('/home/claude/ext/u3d-inst/lib') else None)
+        r=subprocess.run([CONV,'-input',id_+'.idtf','-output',id_+'.u3d'],capture_output=True,text=True,cwd=os.environ.get('U3D_LIBDIR') if os.path.isdir(os.environ.get('U3D_LIBDIR','')) else None)
         tout=np.vstack([x[2] for x in o]); print(id_, [x[0] for x in o], os.path.getsize(id_+'.u3d')//1024 if os.path.exists(id_+'.u3d') else r.stdout[-300:]+r.stderr[-300:], 'rayon', round(float(np.linalg.norm(tout,axis=1).max()),1))

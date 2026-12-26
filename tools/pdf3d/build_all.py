@@ -1,6 +1,6 @@
 """Construit tous les modèles U3D du poly et les remplace dans le PDF."""
 import sys, os, subprocess, math, numpy as np
-sys.path.insert(0,'/home/claude/pdf3d')
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import idtf
 from idtf import b, A
 from swap import remplacer
@@ -131,7 +131,7 @@ TEXTES=[(1,b'13 0 0 13 256.0025 371.04 Tm',b'13 0 0 13 296.0025 371.04 Tm'),   #
 
 if __name__=='__main__':
     os.makedirs('u3d',exist_ok=True); carte={}
-    env=dict(os.environ,LD_LIBRARY_PATH='/home/claude/ext/u3d-inst/lib',U3D_LIBDIR='/home/claude/ext/u3d-inst/lib')
+    L=os.environ.get('U3D_LIBDIR','/home/claude/ext/u3d-inst/lib'); env=dict(os.environ,LD_LIBRARY_PATH=L,U3D_LIBDIR=L,LC_ALL='en_US.UTF-8')
     for k,(nom,f) in PLAN.items():
         o=f(); idtf.ecrire(o,f'u3d/{nom}.idtf')
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)

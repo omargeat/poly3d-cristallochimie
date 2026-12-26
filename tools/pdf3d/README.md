@@ -49,21 +49,40 @@ représentations), diamant, graphite. Les figures qu'Olivier a faites lui-même 
 - `liste.py` : page, cadre et image remplacée pour chaque figure.
 - `compose.py` : supprime les scans du PDF et pose les figures vectorielles à leur place.
 
-## Refaire le PDF
+## Installer une fois
 
-Il faut le convertisseur IDTF → U3D, à compiler une fois à partir de
-<https://github.com/ningfei/u3d> (CMake ; ajouter `-DCMAKE_CXX_FLAGS="-std=gnu++98 -w"`
-et installer `libjpeg-dev` sous Linux). Il exige la locale `en_US.UTF-8`.
+1. Python 3 avec `pip install numpy pypdf pymupdf matplotlib scikit-image`, et node.
+2. Le convertisseur IDTF → U3D, à compiler à partir de <https://github.com/ningfei/u3d> :
+   ```sh
+   git clone https://github.com/ningfei/u3d && cd u3d && mkdir build && cd build
+   cmake .. -DCMAKE_INSTALL_PREFIX=$HOME/u3d-inst -DCMAKE_CXX_FLAGS="-std=gnu++98 -w"   # Linux : installer libjpeg-dev avant
+   make -j4 install
+   ```
+   Il exige la locale `en_US.UTF-8` (Linux : `locale-gen en_US.UTF-8`).
+
+## Refaire le PDF : mode d'emploi
 
 ```sh
-export IDTF_CONVERTER=/chemin/u3d-inst/bin/IDTFConverter
-export LD_LIBRARY_PATH=/chemin/u3d-inst/lib U3D_LIBDIR=/chemin/u3d-inst/lib
-cd tools/pdf3d/figures && python3 compose.py ../../../Docs_cours_cristallo_pdf3D_1.pdf poly_vecto.pdf && cd -
-python3 tools/pdf3d/build_all.py tools/pdf3d/figures/poly_vecto.pdf poly_refait.pdf
+export IDTF_CONVERTER=$HOME/u3d-inst/bin/IDTFConverter U3D_LIBDIR=$HOME/u3d-inst/lib
+cd tools/pdf3d
+# 1. figures vectorielles à la place des scans (à partir du PDF d'origine d'Olivier, avec ses figures 3D)
+(cd figures && python3 compose.py <PDF d'origine du poly> ../poly_vecto.pdf)
+# 2. figures 3D : les 14 d'origine refaites et les 14 nouvelles ajoutées (build_all.py prend poly_vecto.pdf s'il existe)
+python3 build_all.py Docs_cours_cristallo_pdf3D.pdf <PDF d'origine du poly>
 ```
 
-Les modèles intermédiaires sont écrits dans un dossier `u3d/` du dossier courant.
+Les modèles intermédiaires sont écrits dans un dossier `u3d/` du dossier courant. Le résultat publié est `pdf/Docs_cours_cristallo_pdf3D.pdf`.
 
-Si une structure change sur le site, relancer simplement la commande. Pour une nouvelle
-figure 3D dans le PDF, l'ajouter à la table `PLAN` de `build_all.py`, avec le numéro de
-page et le nom de l'annotation (`3D1`, `3D2`…).
+## Cas courants
+
+- **Une structure change sur le site** (`structures.js`) : relancer l'étape 2. Penser aussi aux modèles des boutons
+  « Poly » du site : `python3 tools/build-vues.py`, puis augmenter `VUES_VERSION` dans `poly3d.js`.
+- **Une figure vectorielle est à retoucher** : sa fonction est dans `figures/figures_poly.py`, son cadre dans `figures/liste.py` ;
+  relancer les étapes 1 et 2. Les sphères dures cfc et cc sont calculées par lancer de rayons (`figures/compact_rt.py`).
+- **Une page du poly bouge** (texte ajouté, figure déplacée) : mettre à jour les cadres (`liste.py`, `AJOUTS()`, `ECHELLE`,
+  `ICONES`, `TEXTES` dans `build_all.py`), relancer, puis **refaire le scanner du site** : il repère les figures par leur place
+  sur la page (`pdftoppm -r 72 -gray -png <poly final> pages/p`, puis `NREF=1800 node tools/build-reco.js pages`, et augmenter
+  le numéro `?v=` de tous les fichiers du site).
+- **Une nouvelle figure 3D** : l'ajouter à `AJOUTS()` (page, cadre en points, modèle dans `nouvelles.py`, vue de départ).
+- **Vérifier** : ouvrir le PDF dans Acrobat Reader, cliquer chaque figure et la faire tourner ; comparer les figures
+  vectorielles aux anciennes (une page par figure, ancienne à gauche et nouvelle à droite, comme la planche de décembre 2026).
