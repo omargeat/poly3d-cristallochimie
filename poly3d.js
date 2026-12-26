@@ -52,7 +52,10 @@ var opts=panel.querySelector('#opts');
   var n=(p.centres||[p.centre]).length;
   if(n>1){var c=h('span',{'class':'cpt'}); c.textContent=n+'/'+n; c.style.cssText='visibility:hidden;font-variant-numeric:tabular-nums;margin-left:.35em'; b.appendChild(c);}});   // compteur toujours en place (caché) : le bouton garde sa largeur
 // sites : un polyèdre par centre ; un bouton par famille (« Site tétraédrique »), chaque clic montre le site suivant (1/8, 2/8…), puis plus rien
-var SITES=[]; (S.polyedres||[]).forEach(function(p,g){(p.centres||[p.centre]).forEach(function(c,k,L){SITES.push({nom:p.nom,centre:c,sommets:p.sommets,g:g,k:k,n:L.length});});});
+// une étape peut montrer plusieurs sites à la fois (centres : [[x,y,z], ...] pour un groupe, ex. les 4 milieux d'arêtes parallèles)
+var SITES=[], ETAPES=[]; (S.polyedres||[]).forEach(function(p,g){var L=p.centres||[p.centre];
+  L.forEach(function(e,k){var grp=Array.isArray(e[0])?e:[e]; ETAPES.push({g:g,k:k,n:L.length});
+    grp.forEach(function(c){SITES.push({nom:p.nom,centre:c,sommets:p.sommets,etape:ETAPES.length-1});});});});
 if(LARGE) opts.appendChild(h('button',{id:'o-prisme'})).textContent=LARGE.nom;
 // lien depuis le PDF du cours (symbole 3D de la maille triple) : hc.html#prisme ouvre directement le prisme hexagonal
 if(LARGE&&(location.hash==='#prisme'||location.hash==='#feuillets')) setTimeout(function(){var b=document.getElementById('o-prisme'); if(b) b.click();},0);
@@ -182,7 +185,8 @@ function build(){
     var cand=cristal.filter(function(a){return a.sp===p.sommets&&len(sub(a.c,C))>EPS;});
     cand.forEach(function(a){best=Math.min(best,len(sub(a.c,C)));});
     var near=cand.filter(function(a){return len(sub(a.c,C))<best*(1+TOL);}), V=near.map(function(a){return at(a.c);});
-    near.forEach(function(a){ if(!atoms.some(function(b){return len(sub(a.c,b.c))<1e-4;})) ghosts.push({sp:a.sp,p:at(a.c),poly:pi});});
+    near.forEach(function(a){ if(!atoms.some(function(b){return len(sub(a.c,b.c))<1e-4;})&&!ghosts.some(function(h2){return h2.etape===p.etape&&len(sub(h2.c,a.c))<1e-4;}))
+      ghosts.push({sp:a.sp,p:at(a.c),c:a.c,etape:p.etape});});
     var faces=[], done={}, eset={}, PE=[];
     for(var i=0;i<V.length;i++)for(var j=i+1;j<V.length;j++)for(var k2=j+1;k2<V.length;k2++){
       var n=cross(sub(V[j],V[i]),sub(V[k2],V[i])); if(len(n)<1e-9) continue; n=norm(n);
@@ -194,7 +198,7 @@ function build(){
       faces.push(on);
       on.forEach(function(m,qi){var m2=on[(qi+1)%on.length], ek=Math.min(m,m2)+'-'+Math.max(m,m2); if(!eset[ek]){eset[ek]=1;PE.push([m,m2]);}});
     }
-    return {V:V,faces:faces,E:PE,sp:p.sommets};});
+    return {V:V,faces:faces,E:PE,sp:p.sommets,etape:p.etape};});
   // axes x, y, z : dans le prolongement des vecteurs de base
   axes=[[1,0,0],[0,1,0],[0,0,1]].map(function(f,i){var c=cart(f), u=norm(c), s=at(c), a=atoms.filter(function(t){return len(sub(t.c,c))<1e-4;})[0];
     return {s:s,e:[s[0]+u[0]*.3,s[1]+u[1]*.3,s[2]+u[2]*.3],sp:a?a.sp:null,el:axisEls[i]};});
@@ -261,7 +265,9 @@ function projector(){var M=mFromQ(q), pers=state.view==='free'&&state.persp, s=M
   return function(p){var z=M[6]*p[0]+M[7]*p[1]+M[8]*p[2], f=(pers?DIST/(DIST-z):1)*s;
     return {x:cx+(M[0]*p[0]+M[1]*p[1]+M[2]*p[2])*f, y:cy-(M[3]*p[0]+M[4]*p[1]+M[5]*p[2])*f, z:z, f:f};};}
 // demi-largeur à faire tenir dans la vue : rayon de la région dessinée plus le plus gros atome
-function fit(){var m=0; Object.keys(S.especes).forEach(function(sp){m=Math.max(m,radius(sp));}); return (Rgeo+m+.06)*1.06;}
+function fit(){var m=0, R=Rgeo; Object.keys(S.especes).forEach(function(sp){m=Math.max(m,radius(sp));});
+  ghosts.forEach(function(g){ if(g.etape===state.poly) R=Math.max(R,len(g.p));});   // sites sur les arêtes : on recule pour voir leurs atomes hors de la maille
+  return (R+m+.06)*1.06;}
 // rayon dessiné, en unités de a : rayon réel en modèle compact, réduit en modèle éclaté
 function radius(sp){var r=S.especes[sp].r/S.a; return state.model==='compact'?r:.06+.2*r;}
 
@@ -273,16 +279,16 @@ function render(){
     var t0=ra/L, t1=1-rb/L, n=Math.max(1,Math.ceil((t1-t0)*L/.25)), last=null;
     for(var i=0;i<n;i++){var A=proj(lerp(a,b,t0+(t1-t0)*i/n)), B=proj(lerp(a,b,t0+(t1-t0)*(i+1)/n));
       last={k:kind,A:A,B:B,z:(A.z+B.z)/2,w:lerp(a,b,t0+(t1-t0)*(i+.5)/n)}; items.push(last);} return last;}
-  atoms.concat(ghosts.filter(function(g){return g.poly===state.poly;})).forEach(function(at){var s=proj(at.p); items.push({k:'atom',sp:at.sp,x:s.x,y:s.y,z:s.z,r:radius(at.sp)*s.f,w:at.p,
+  atoms.concat(ghosts.filter(function(g){return g.etape===state.poly;})).forEach(function(at){var s=proj(at.p); items.push({k:'atom',sp:at.sp,x:s.x,y:s.y,z:s.z,r:radius(at.sp)*s.f,w:at.p,
     dans:!!PL.G&&Math.abs(dot(PL.G,at.p)-PL.main)<1e-4});});
   edges.forEach(function(e){var cuts=e.on.map(function(o){var r=radius(o.sp)/e.L;return [o.t-r,o.t+r];}).sort(function(a,b){return a[0]-b[0];}), t=0;
     cuts.concat([[1,1]]).forEach(function(c){ if(c[0]>t+1e-3) seg(lerp(e.a,e.b,t),lerp(e.a,e.b,Math.min(1,c[0])),0,0,'edge'); t=Math.max(t,c[1]);});});
   if(state.model==='eclate') links.forEach(function(l){seg(l.a.p,l.b.p,radius(l.a.sp),radius(l.b.sp),'bond');});
   axes.forEach(function(ax){var it=seg(ax.s,ax.e,ax.sp?radius(ax.sp):0,0,'edge'); if(it) it.arrow=true;});
-  if(state.poly>=0){var po=polys[state.poly], r=radius(po.sp);
+  polys.forEach(function(po){ if(po.etape!==state.poly) return; var r=radius(po.sp);
     po.E.forEach(function(e){seg(po.V[e[0]],po.V[e[1]],r,r,'poly');});
     po.faces.forEach(function(f){var p=f.map(function(m){return proj(po.V[m]);}), z=0, c=[0,0,0]; p.forEach(function(v){z+=v.z/p.length;});
-      f.forEach(function(m){c=[c[0]+po.V[m][0]/f.length,c[1]+po.V[m][1]/f.length,c[2]+po.V[m][2]/f.length];}); items.push({k:'face',p:p,z:z,w:c});});}
+      f.forEach(function(m){c=[c[0]+po.V[m][0]/f.length,c[1]+po.V[m][1]/f.length,c[2]+po.V[m][2]/f.length];}); items.push({k:'face',p:p,z:z,w:c});});});
   items.sort(function(a,b){return a.z-b.z;});
   // plans (hkl) : chaque objet est rangé entre les plans selon le côté où il se trouve, puis les plans sont peints dans l'ordre, du plus loin au plus proche
   var ordre=items;
@@ -360,7 +366,7 @@ function press(el,on){el.setAttribute('aria-pressed',on?'true':'false');}
 function sync(){
   panel.querySelectorAll('#views button').forEach(function(b){press(b,b.getAttribute('data-view')===state.view);});
   panel.querySelectorAll('#models button').forEach(function(b){press(b,b.getAttribute('data-model')===state.model);});
-  panel.querySelectorAll('[data-poly]').forEach(function(b){var g=+b.getAttribute('data-poly'), s=state.poly>=0?SITES[state.poly]:null, on=!!s&&s.g===g;
+  panel.querySelectorAll('[data-poly]').forEach(function(b){var g=+b.getAttribute('data-poly'), s=state.poly>=0?ETAPES[state.poly]:null, on=!!s&&s.g===g;
     press(b,on); var c=b.querySelector('.cpt'); if(c){c.style.visibility=on?'visible':'hidden'; if(on) c.textContent=(s.k+1)+'/'+s.n;}});
   var oc=panel.querySelector('#o-cotes'), op=panel.querySelector('#o-persp');
   press(oc,state.cotes&&state.view!=='free'); oc.disabled=state.view==='free';
@@ -374,9 +380,9 @@ function sync(){
 panel.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b||b.disabled) return;
   if(b.hasAttribute('data-view')){state.view=b.getAttribute('data-view'); if(state.view==='free') state.persp=true; goTo(state.view);}
   else if(b.hasAttribute('data-model')) state.model=b.getAttribute('data-model');
-  else if(b.hasAttribute('data-poly')){var g=+b.getAttribute('data-poly'), s=state.poly>=0?SITES[state.poly]:null;
-    if(s&&s.g===g) state.poly=s.k+1<s.n?state.poly+1:-1;                     // site suivant de la même famille, puis plus rien
-    else state.poly=SITES.findIndex(function(t){return t.g===g;});}
+  else if(b.hasAttribute('data-poly')){var g=+b.getAttribute('data-poly'), s=state.poly>=0?ETAPES[state.poly]:null;
+    if(s&&s.g===g) state.poly=s.k+1<s.n?state.poly+1:-1;                     // étape suivante de la même famille, puis plus rien
+    else state.poly=ETAPES.findIndex(function(t){return t.g===g;});}
   else if(b.id==='o-cotes') state.cotes=!state.cotes;
   else if(b.id==='o-persp') state.persp=!state.persp;
   else if(b.id==='o-prisme'){state.prisme=!state.prisme; build(); if(state.view==='plan') goTo('plan');}

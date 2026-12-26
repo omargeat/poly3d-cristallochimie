@@ -4,7 +4,8 @@
    Une maille hexagonale a un bouton « Prisme hexagonal » (maille triple), sauf si la fiche définit une autre vue élargie avec etendu:{...}.
    Les rayons de ZnS et CaF₂ sont réduits de 3 à 4 % par rapport aux rayons ioniques tabulés, pour que cation et anion soient tangents.
    libre : vue 3D de départ propre à la fiche (sinon celle de toutes les mailles cubiques ou hexagonales).
-   polyedres : centre (un site) ou centres (plusieurs sites, montrés un par un à chaque clic, avec un compteur sur le bouton).
+   polyedres : centre (un site) ou centres (plusieurs étapes, montrées une par une à chaque clic, avec un compteur sur le bouton ;
+     une étape est un centre [x,y,z] ou un groupe de centres [[x,y,z], ...] montrés ensemble).
    vues : boutons « Figures du poly » (modèles vues/<f>.glb faits par tools/build-vues.py ; n = direction de l'observateur, up = haut de l'écran).
    teinte : anion (vert), cation (violet), metal (bleu), carbone (gris). */
 (function(){
@@ -36,7 +37,8 @@
      resume:'Empilement compact ABCABC. Exemple : cuivre.',
      a:362, especes:{M:{nom:'Cu',r:128,teinte:'metal'}},
      motif:cfc('M'),
-     polyedres:[{nom:'Site octaédrique',sommets:'M',centres:[[.5,.5,.5],[.5,0,0],[0,.5,0],[0,0,.5]]},   // les 4 sites en propre : le centre et un milieu d'arête par famille
+     polyedres:[{nom:'Site octaédrique',sommets:'M',centres:[[.5,.5,.5],                          // le centre, puis les milieux des 4 arêtes parallèles à x, à y, à z
+                 [[.5,0,0],[.5,1,0],[.5,0,1],[.5,1,1]],[[0,.5,0],[1,.5,0],[0,.5,1],[1,.5,1]],[[0,0,.5],[1,0,.5],[0,1,.5],[1,1,.5]]]},
                {nom:'Site tétraédrique',sommets:'M',centres:[[.25,.25,.25],[.75,.25,.25],[.25,.75,.25],[.75,.75,.25],[.25,.25,.75],[.75,.25,.75],[.25,.75,.75],[.75,.75,.75]]}],
      infos:'Z = 4 · coordinence 12 · compacité 0,74 · 4 sites octaédriques, 8 tétraédriques'},
 
@@ -46,7 +48,8 @@
      a:321, maille:{type:'hex',c:524}, especes:{M:{nom:'Mg',r:160,teinte:'metal'}},
      motif:[['M',0,0,0],['M',2/3,1/3,.5]],
      polyedres:[{nom:'Site octaédrique',sommets:'M',centres:[[1/3,2/3,.25],[1/3,2/3,.75]]},
-               {nom:'Site tétraédrique',sommets:'M',centres:[[2/3,1/3,.125],[2/3,1/3,.875],[0,0,.375],[0,0,.625]]}],   // 4 en propre : 2 dans la maille, 2 sur une arête verticale
+               {nom:'Site tétraédrique',sommets:'M',centres:[[2/3,1/3,.125],[2/3,1/3,.875],                   // les 2 sites dans la maille, puis ceux des 4 arêtes verticales, à 3/8 puis à 5/8
+                 [[0,0,.375],[1,0,.375],[0,1,.375],[1,1,.375]],[[0,0,.625],[1,0,.625],[0,1,.625],[1,1,.625]]]}],
      infos:'Z = 2 (maille simple) · coordinence 12 · compacité 0,74 · c/a = 1,633'},
 
     {id:'cscl', vues:[{f:'cscl_plan_diagonal',nom:'Plan diagonal (tangence)',n:[1,-1,0],up:[0,0,1]}],
