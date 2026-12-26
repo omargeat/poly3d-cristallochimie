@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 var ALL=window.POLY3D_STRUCTURES||[];
-var AR_VERSION=4;
+var AR_VERSION=5;
 var VUES_VERSION=1;   // à augmenter quand on refabrique les fichiers du dossier vues/   // à augmenter quand on refabrique les fichiers du dossier ar/
 
 function viewer(S,opt){
@@ -16,7 +16,7 @@ function cart(f){return HEX?[f[0]-f[1]/2,f[1]*Math.sqrt(3)/2,f[2]*CA]:[f[0],f[1]
 // vues : rangée [uvw] regardée de face, « up » vers le haut de l'écran, période = longueur de la rangée
 // vue 3D de départ : x vers l'observateur un peu à gauche, y vers la droite, z vers le haut.
 // En hexagonal, on regarde à 30° de x (y, à 120° de x, est alors bien à droite), avec la même plongée qu'en cubique.
-var FREE=HEX?{n:[.866,.5,.4],up:[0,0,1]}:{n:[1,.5,.4],up:[0,0,1]};
+var FREE=S.libre||(HEX?{n:[.866,.5,.4],up:[0,0,1]}:{n:[1,.5,.4],up:[0,0,1]});   // libre : vue de départ propre à une fiche (ex. ZnS, alignée sur le poly)
 var AXES=HEX?[{id:'001',uvw:[0,0,1],up:[0,1,0],period:'c'},{id:'100',uvw:[1,0,0],up:[0,0,1],period:'a'},{id:'120',uvw:[1,2,0],up:[0,0,1],period:'a√3'}]
             :[{id:'001',uvw:[0,0,1],up:[-1,0,0],period:'a'},{id:'110',uvw:[1,1,0],up:[0,0,1],period:'a√2'},{id:'111',uvw:[1,1,1],up:[0,0,1],period:'a√3'}];
 var VIEWS={free:FREE}; AXES.forEach(function(v){v.d=cart(v.uvw); v.n=v.d; VIEWS[v.id]=v;});

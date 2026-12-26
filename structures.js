@@ -3,6 +3,7 @@
    Maille cubique par défaut ; maille:{type:'hex',c:...} pour une maille hexagonale (a, a, c, 120°).
    Une maille hexagonale a un bouton « Prisme hexagonal » (maille triple), sauf si la fiche définit une autre vue élargie avec etendu:{...}.
    Les rayons de ZnS et CaF₂ sont réduits de 3 à 4 % par rapport aux rayons ioniques tabulés, pour que cation et anion soient tangents.
+   libre : vue 3D de départ propre à la fiche (sinon celle de toutes les mailles cubiques ou hexagonales).
    vues : boutons « Figures du poly » (modèles vues/<f>.glb faits par tools/build-vues.py ; n = direction de l'observateur, up = haut de l'écran).
    teinte : anion (vert), cation (violet), metal (bleu), carbone (gris). */
 (function(){
@@ -63,7 +64,8 @@
      polyedres:[{nom:'Octaèdre NaCl₆',centre:[.5,.5,.5],sommets:'Cl'}],
      infos:'Z = 4 NaCl par maille · coordinence 6:6'},
 
-    {id:'zns', nom:'Sulfure de zinc, blende', formule:'ZnS', groupe:'F4̄3m',
+    {id:'zns', libre:{n:[.43,-1,.3],up:[0,0,1]},   // vue de départ comme la figure du poly (x à droite, y en profondeur) : mêmes sites Td occupés
+     nom:'Sulfure de zinc, blende', formule:'ZnS', groupe:'F4̄3m',
      resume:'Réseau cfc de S²⁻, Zn²⁺ dans un site tétraédrique sur deux.',
      a:541, especes:{S:{nom:'S²⁻',r:177,teinte:'anion'},Zn:{nom:'Zn²⁺',r:57,teinte:'cation'}},
      motif:cfc('S').concat(cfc('Zn',.25,.25,.25)),

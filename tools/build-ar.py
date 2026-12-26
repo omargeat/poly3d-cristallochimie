@@ -131,7 +131,7 @@ def scene(S):
     # orientation de départ : celle de la vue 3D du site (poly3d.js, FREE). La direction d'observation, ramenée à l'horizontale,
     # devient l'avant du modèle (+Z), qui fait face au téléphone : x vers soi un peu à gauche, y vers la droite, z vers le haut.
     hexa = S.get('maille', {}).get('type') == 'hex'
-    n = (.866, .5) if hexa else (1, .5)
+    n = tuple(S['libre']['n'][:2]) if S.get('libre') else ((.866, .5) if hexa else (1, .5))   # vue de départ propre à la fiche, s'il y en a une
     th = -math.pi / 2 - math.atan2(n[1], n[0]); c, s_ = math.cos(th), math.sin(th)
     def tr(p):  # rotation autour de z, puis repère du site (z vers le haut) -> repère glTF/USD (y vers le haut)
         x, y = c * p[0] - s_ * p[1], s_ * p[0] + c * p[1]
