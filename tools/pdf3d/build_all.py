@@ -1,7 +1,6 @@
-"""Construit tous les modèles U3D du poly et les remplace dans le PDF.
-Usage : python3 build_all.py poly_original.pdf poly_refait.pdf"""
+"""Construit tous les modèles U3D du poly et les remplace dans le PDF."""
 import sys, os, subprocess, math, numpy as np
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0,'/home/claude/pdf3d')
 import idtf
 from idtf import b, A
 from swap import remplacer
@@ -132,7 +131,7 @@ TEXTES=[(1,b'13 0 0 13 256.0025 371.04 Tm',b'13 0 0 13 296.0025 371.04 Tm'),   #
 
 if __name__=='__main__':
     os.makedirs('u3d',exist_ok=True); carte={}
-    env=dict(os.environ)  # LD_LIBRARY_PATH et U3D_LIBDIR : voir README
+    env=dict(os.environ,LD_LIBRARY_PATH='/home/claude/ext/u3d-inst/lib',U3D_LIBDIR='/home/claude/ext/u3d-inst/lib')
     for k,(nom,f) in PLAN.items():
         o=f(); idtf.ecrire(o,f'u3d/{nom}.idtf')
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
@@ -141,7 +140,7 @@ if __name__=='__main__':
     # même échelle pour deux figures voisines : {figure à ajuster: figure de référence} (page 4 : sites du hc)
     from pypdf import PdfReader
     def cote_min(k):
-        for a in PdfReader(sys.argv[1] if len(sys.argv)>2 else 'poly.pdf').pages[k[0]-1]['/Annots']:
+        for a in PdfReader(sys.argv[2] if len(sys.argv)>2 else 'poly.pdf').pages[k[0]-1]['/Annots']:
             a=a.get_object()
             if str(a.get('/NM'))==k[1]: r=[float(x) for x in a['/Rect']]; return min(r[2]-r[0],r[3]-r[1])
     for ka,kr in {(4,'3D1'):(4,'3D2')}.items():   # l'échelle d'Acrobat vaut (côté min / 2) / (R / sin15) : on égalise côté/R
@@ -153,4 +152,5 @@ if __name__=='__main__':
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
         R=float(max(np.linalg.norm(x[2][np.unique(x[4])],axis=1).max() for x in o))*MARGE.get(nom,1)   # sommets utilisés seulement
         ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom,ICONES.get(nom),ECHELLE.get(nom,{}))); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
-    remplacer(sys.argv[1],sys.argv[2],carte,ajouts,TEXTES,POSTERS_REDESSINES)
+    src='poly_vecto.pdf' if os.path.exists('poly_vecto.pdf') else 'poly.pdf'   # figures scannées remplacées par les vectorielles
+    remplacer(src,sys.argv[1],carte,ajouts,TEXTES,POSTERS_REDESSINES)

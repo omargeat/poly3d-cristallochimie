@@ -1,9 +1,8 @@
-"""Modèles du site (vue éclatée) -> fichier IDTF, que IDTFConverter transforme en U3D pour Acrobat.
-Repère du site (z vers le haut), arête a = 100 unités. Une partie nommée par espèce, liaisons, arêtes, etc."""
+"""Modèles du site (vue éclatée) -> IDTF -> U3D pour PDF 3D. Repère du site (z vers le haut), a = 100."""
 import sys, os, subprocess, importlib.util, numpy as np
-R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # racine du dépôt
+R='/home/claude/omargeat/poly3d-cristallochimie'
 spec=importlib.util.spec_from_file_location('b',R+'/tools/build-ar.py'); b=importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
-CONV=os.environ.get('IDTF_CONVERTER','IDTFConverter')  # chemin du convertisseur IDTF -> U3D
+CONV='/home/claude/ext/u3d-inst/bin/IDTFConverter'
 A=100.0
 NOMS={'aretes':'Aretes de la maille','liaisons':'Liaisons'}
 
@@ -47,3 +46,11 @@ def ecrire(objs,chemin):
     for k,(nom,*_) in enumerate(objs):
         L.append(f'MODIFIER "SHADING" {{\nMODIFIER_NAME "{nom}"\nPARAMETERS {{\nSHADER_LIST_COUNT 1\nSHADER_LIST_LIST {{\nSHADER_LIST 0 {{\nSHADER_COUNT 1\nSHADER_NAME_LIST {{\nSHADER 0 NAME: "S{k}"\n}}\n}}\n}}\n}}\n}}')
     open(chemin,'w').write('\n'.join(L)+'\n')
+
+if __name__=='__main__':
+    S_all=b.fiches()
+    for id_ in sys.argv[1:]:
+        S=next(s for s in S_all if s['id']==id_); o=objets(S)
+        ecrire(o,id_+'.idtf')
+        r=subprocess.run([CONV,'-input',id_+'.idtf','-output',id_+'.u3d'],capture_output=True,text=True,cwd='/home/claude/ext/u3d-inst/lib' if os.path.isdir('/home/claude/ext/u3d-inst/lib') else None)
+        tout=np.vstack([x[2] for x in o]); print(id_, [x[0] for x in o], os.path.getsize(id_+'.u3d')//1024 if os.path.exists(id_+'.u3d') else r.stdout[-300:]+r.stderr[-300:], 'rayon', round(float(np.linalg.norm(tout,axis=1).max()),1))

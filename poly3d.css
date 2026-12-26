@@ -123,3 +123,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .xrbarre{position:absolute;left:10px;right:10px;top:12px;display:flex;justify-content:space-between;gap:10px}
 .xrbarre button{border:0;background:rgba(255,255,255,.92);color:#16212e;font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .xraide{position:absolute;left:10px;right:10px;bottom:18px;margin:0 auto;max-width:34ch;text-align:center;background:rgba(12,16,20,.75);color:#fff;font-size:.85rem;padding:8px 12px;border-radius:12px;pointer-events:none}
+
+/* Figures du poly (lib/vues.js) : la toile 3D recouvre la maille ; les commandes propres à la maille sont masquées */
+.stage canvas.vue3d{z-index:2;background:var(--surface)}
+.app.vuepoly .stage .labels,.app.vuepoly .stage .legend{display:none}
+.stage .vuecap{display:none;z-index:3}
+.app.vuepoly .stage .caption{display:none}
+.app.vuepoly .stage .vuecap{display:block}
+.app.vuepoly .panel .row:not(.rowvues),.app.vuepoly .panel .facts{display:none}
+.rowvues .opts button{font-size:.84rem}

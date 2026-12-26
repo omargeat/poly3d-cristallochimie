@@ -5,7 +5,8 @@
 (function(){
 'use strict';
 var ALL=window.POLY3D_STRUCTURES||[];
-var AR_VERSION=4;   // à augmenter quand on refabrique les fichiers du dossier ar/
+var AR_VERSION=4;
+var VUES_VERSION=1;   // à augmenter quand on refabrique les fichiers du dossier vues/   // à augmenter quand on refabrique les fichiers du dossier ar/
 
 function viewer(S,opt){
 opt=opt||{};
@@ -59,6 +60,24 @@ panel.insertBefore(rowHkl,panel.querySelector('.facts'));
 if(opt.video){ // structure dessinée par-dessus l'image de la caméra
   stage.classList.add('ar'); stage.insertBefore(opt.video,canvas);
   panel.insertBefore(h('p',{'class':'facts'},'<a href="'+S.id+'.html">Ouvrir la fiche seule, sans la caméra</a>'),panel.querySelector('.help'));
+}
+/* ---------- Figures du poly : autres modèles 3D de la fiche (empilements, couches, sphères dures…), lib/vues.js, chargé au premier clic ---------- */
+if(S.vues&&!opt.video){
+  var rowVues=h('div',{'class':'row rowvues'},'<span>Poly</span><div class="opts" id="vues"><button data-vue="-1" aria-pressed="true">Maille</button></div>');
+  var bv=rowVues.querySelector('#vues'), vuesMod=null, vuesInst=null, capV=stage.appendChild(h('div',{'class':'caption vuecap'}));
+  S.vues.forEach(function(v,i){var b=h('button',{'data-vue':i}); b.textContent=v.nom; bv.appendChild(b);});
+  panel.insertBefore(rowVues,panel.firstChild);
+  var helpMaille=panel.querySelector('.help').textContent;
+  bv.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return; var i=+b.getAttribute('data-vue');
+    [].forEach.call(bv.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    if(i<0){app.classList.remove('vuepoly'); if(vuesInst) vuesInst.cacher(); panel.querySelector('.help').textContent=helpMaille; draw(); return;}
+    var v=S.vues[i]; app.classList.add('vuepoly'); capV.textContent='Chargement…';
+    panel.querySelector('.help').textContent='Figure du poly en 3D. Glisser pour tourner, molette ou pincement pour zoomer, pivoter deux doigts pour tourner dans le plan de l\'écran. « Maille » revient à la maille.';
+    if(!vuesMod) vuesMod=import('./lib/vues.js?v='+VUES_VERSION);
+    vuesMod.then(function(m){ if(!vuesInst) vuesInst=m.creer(stage);
+      vuesInst.afficher(new URL('vues/'+v.f+'.glb?v='+VUES_VERSION,location.href).href,v.n,v.up,function(ok){
+        if(app.classList.contains('vuepoly')) capV.innerHTML=ok?'<b>'+v.nom+'</b>':'La figure n\'a pas pu être chargée.';});})
+    .catch(function(){capV.textContent='La 3D n\'est pas disponible sur cet appareil.';});});
 }
 panel.querySelector('.facts').textContent='a = '+S.a+' pm · '+(HEX?'c = '+S.maille.c+' pm · ':'')+S.infos;
 /* Android : la réalité augmentée tourne dans Chrome (WebXR), par lib/ar-android.js (three.js, licence MIT).

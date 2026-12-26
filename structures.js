@@ -3,6 +3,7 @@
    Maille cubique par défaut ; maille:{type:'hex',c:...} pour une maille hexagonale (a, a, c, 120°).
    Une maille hexagonale a un bouton « Prisme hexagonal » (maille triple), sauf si la fiche définit une autre vue élargie avec etendu:{...}.
    Les rayons de ZnS et CaF₂ sont réduits de 3 à 4 % par rapport aux rayons ioniques tabulés, pour que cation et anion soient tangents.
+   vues : boutons « Figures du poly » (modèles vues/<f>.glb faits par tools/build-vues.py ; n = direction de l'observateur, up = haut de l'écran).
    teinte : anion (vert), cation (violet), metal (bleu), carbone (gris). */
 (function(){
   // les quatre nœuds du réseau cfc, décalés de (dx,dy,dz)
@@ -20,28 +21,32 @@
   window.POLY3D_AR=['cc','cfc','hc','cscl','nacl','zns','wurtzite','caf2','diamant','graphite'];
 
   window.POLY3D_STRUCTURES=[
-    {id:'cc', nom:'Cubique centré', formule:'cc', groupe:'Im3̄m',
+    {id:'cc', vues:[{f:'cc_couches',nom:'Couches A et B',n:[0,0,1],up:[0,1,0]},{f:'cc_compact',nom:'Sphères dures',n:[1,.5,.4],up:[0,0,1]}],
+     nom:'Cubique centré', formule:'cc', groupe:'Im3̄m',
      resume:'Un atome à chaque sommet et un au centre du cube. Exemple : fer α.',
      a:287, especes:{M:{nom:'Fe',r:124,teinte:'metal'}},
      motif:[['M',0,0,0],['M',.5,.5,.5]],
      liaisons:[['M','M']],
      infos:'Z = 2 · coordinence 8 · compacité 0,68 · tangence selon la diagonale du cube'},
 
-    {id:'cfc', nom:'Cubique à faces centrées', formule:'cfc', groupe:'Fm3̄m',
+    {id:'cfc', vues:[{f:'empilement_ABC',nom:'Empilement ABC',n:[0,0,1],up:[0,1,0]},{f:'empilement_ABCA',nom:'Empilement ABCA (de côté)',n:[0,-1,0],up:[0,0,1]},{f:'cfc_couches',nom:'Couches A, B, C dans le cube',n:[1,.5,.4],up:[0,0,1]},{f:'cfc_compact',nom:'Sphères dures',n:[1,.5,.4],up:[0,0,1]}],
+     nom:'Cubique à faces centrées', formule:'cfc', groupe:'Fm3̄m',
      resume:'Empilement compact ABCABC. Exemple : cuivre.',
      a:362, especes:{M:{nom:'Cu',r:128,teinte:'metal'}},
      motif:cfc('M'),
      polyedres:[{nom:'Site octaédrique',centre:[.5,.5,.5],sommets:'M'},{nom:'Site tétraédrique',centre:[.25,.25,.25],sommets:'M'}],
      infos:'Z = 4 · coordinence 12 · compacité 0,74 · 4 sites octaédriques, 8 tétraédriques'},
 
-    {id:'hc', nom:'Hexagonal compact', formule:'hc', groupe:'P6₃/mmc',
+    {id:'hc', vues:[{f:'empilement_AB',nom:'Empilement AB',n:[0,0,1],up:[0,1,0]},{f:'empilement_ABA',nom:'Empilement ABA (de côté)',n:[0,-1,0],up:[0,0,1]},{f:'hc_tangence',nom:'Tangence a = 2R',n:[0,0,1],up:[.866,.5,0]}],
+     nom:'Hexagonal compact', formule:'hc', groupe:'P6₃/mmc',
      resume:'Empilement compact ABAB. Exemple : magnésium, avec le rapport c/a idéal.',
      a:321, maille:{type:'hex',c:524}, especes:{M:{nom:'Mg',r:160,teinte:'metal'}},
      motif:[['M',0,0,0],['M',2/3,1/3,.5]],
      polyedres:[{nom:'Site octaédrique',centre:[1/3,2/3,.25],sommets:'M'},{nom:'Site tétraédrique',centre:[2/3,1/3,.125],sommets:'M'}],
      infos:'Z = 2 (maille simple) · coordinence 12 · compacité 0,74 · c/a = 1,633'},
 
-    {id:'cscl', nom:'Chlorure de césium', formule:'CsCl', groupe:'Pm3̄m',
+    {id:'cscl', vues:[{f:'cscl_plan_diagonal',nom:'Plan diagonal (tangence)',n:[1,-1,0],up:[0,0,1]}],
+     nom:'Chlorure de césium', formule:'CsCl', groupe:'Pm3̄m',
      resume:'Réseau cubique simple de Cl⁻, Cs⁺ au centre du cube.',
      a:412, especes:{Cl:{nom:'Cl⁻',r:181,teinte:'anion'},Cs:{nom:'Cs⁺',r:174,teinte:'cation'}},
      motif:[['Cl',0,0,0],['Cs',.5,.5,.5]],
@@ -49,7 +54,8 @@
      polyedres:[{nom:'Cube CsCl₈',centre:[.5,.5,.5],sommets:'Cl'}],
      infos:'Z = 1 CsCl par maille · coordinence 8:8'},
 
-    {id:'nacl', nom:'Chlorure de sodium', formule:'NaCl', groupe:'Fm3̄m',
+    {id:'nacl', vues:[{f:'nacl_plan_face',nom:'Face du cube (tangence)',n:[0,-1,0],up:[0,0,1]}],
+     nom:'Chlorure de sodium', formule:'NaCl', groupe:'Fm3̄m',
      resume:'Réseau cfc de Cl⁻, Na⁺ dans tous les sites octaédriques.',
      a:564, especes:{Cl:{nom:'Cl⁻',r:181,teinte:'anion'},Na:{nom:'Na⁺',r:101,teinte:'cation'}},
      motif:cfc('Cl').concat(cfc('Na',.5,.5,.5)),
@@ -73,7 +79,8 @@
      polyedres:[{nom:'Tétraèdre ZnS₄',centre:[2/3,1/3,.875],sommets:'S'}],
      infos:'Z = 2 ZnS par maille · coordinence 4:4'},
 
-    {id:'caf2', nom:'Fluorine', formule:'CaF₂', groupe:'Fm3̄m',
+    {id:'caf2', vues:[{f:'caf2_petits_cubes',nom:'Petits cubes de F⁻',n:[1,.5,.4],up:[0,0,1]}],
+     nom:'Fluorine', formule:'CaF₂', groupe:'Fm3̄m',
      resume:'Réseau cfc de Ca²⁺, F⁻ dans tous les sites tétraédriques.',
      a:546, especes:{F:{nom:'F⁻',r:127,teinte:'anion'},Ca:{nom:'Ca²⁺',r:109,teinte:'cation'}},
      motif:cfc('Ca').concat(cfc('F',.25,.25,.25),cfc('F',.75,.75,.75)),

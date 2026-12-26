@@ -13,6 +13,16 @@ Site : https://omargeat.github.io/poly3d-cristallochimie/
 - `index.html` : la page d'accueil, qui liste les fiches.
 - `<id>.html` : une page par structure, qui ne contient que le nom de la fiche à afficher.
 
+## Figures du poly
+
+Sur certaines fiches, la ligne « Poly » propose, à côté de la maille, les autres figures 3D du cours :
+empilements AB, ABA, ABC, ABCA, tangence a = 2R du hc, couches A, B, C dans le cube cfc, couches du cc, sphères dures cfc et cc,
+plan diagonal de CsCl, face de NaCl, petits cubes de F⁻ de CaF₂. Ce sont les mêmes modèles que les figures 3D du PDF du cours.
+
+- `vues/<nom>.glb` : les modèles, produits par `python3 tools/build-vues.py` (à partir de `tools/pdf3d/nouvelles.py`). Augmenter ensuite `VUES_VERSION` dans `poly3d.js`.
+- `lib/vues.js` : leur affichage (three.js), chargé seulement quand l'étudiant touche un de ces boutons.
+- `vues` dans une fiche de `structures.js` : la liste des boutons (fichier, nom, direction de vue de départ).
+
 ## Plans (hkl)
 
 Sur chaque structure, le bouton « Plan (hkl) » affiche un plan réticulaire choisi avec trois indices de Miller (de −3 à 3),
@@ -25,7 +35,8 @@ Pour les mailles hexagonales, on garde la notation à trois indices (hkl).
 
 - `scanner.html` et `scanner.js` : la page qui ouvre la caméra ; dès qu'une figure est reconnue, elle ouvre la fiche de la structure (caméra éteinte).
 - `reco.js` : la reconnaissance de la page visée (points d'intérêt, appariement, vérification géométrique), sans bibliothèque externe.
-- `reco-data.js` : les points de repère des pages du poly, produits par `tools/build-reco.js` à partir du PDF du cours.
+- `reco-data.js` : les points de repère des pages du poly, produits par `tools/build-reco.js` à partir du PDF du cours
+  (version de décembre 2026 à figures vectorielles : `NREF=1800 node tools/build-reco.js <pages à 72 dpi>`).
 
 ## Réalité augmentée du téléphone
 
@@ -41,7 +52,7 @@ Pour refaire les fichiers après une modification d'une fiche : `pip install usd
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=21`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`poly3d.js?v=22`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Ajouter une structure
