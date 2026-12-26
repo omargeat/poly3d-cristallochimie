@@ -64,3 +64,6 @@ if __name__ == '__main__':
         if nom in ('empilement_AB', 'empilement_ABC') or (len(sys.argv) > 1 and nom not in sys.argv[1:]): continue   # AB, ABC : pas utiles sur le site (ABA, ABCA suffisent)
         ch = os.path.join(sortie, nom + '.glb'); ecrire(f(), ch)
         print(f'{nom:20s} {os.path.getsize(ch) / 1024:7.0f} Ko  vue n={n} up={up}')
+    for nom, f in [('zns_tangence', NV.zns_tangence)]:            # vues propres au site (pas dans le PDF)
+        if len(sys.argv) > 1 and nom not in sys.argv[1:]: continue
+        ch = os.path.join(sortie, nom + '.glb'); ecrire(f(), ch); print(f'{nom:20s} {os.path.getsize(ch) / 1024:7.0f} Ko  (site seulement)')

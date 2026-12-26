@@ -70,7 +70,7 @@
      polyedres:[{nom:'Octaèdre NaCl₆',centre:[.5,.5,.5],sommets:'Cl'}],
      infos:'Z = 4 NaCl par maille · coordinence 6:6'},
 
-    {id:'zns', libre:{n:[.43,-1,.3],up:[0,0,1]},   // vue de départ comme la figure du poly (x à droite, y en profondeur) : mêmes sites Td occupés
+    {id:'zns', libre:{n:[.43,-1,.3],up:[0,0,1]}, vues:[{f:'zns_tangence',nom:'Diagonale du cube (tangence)',n:[.43,-1,.3],up:[0,0,1]}],   // vue de départ comme la figure du poly (x à droite, y en profondeur) : mêmes sites Td occupés
      nom:'Sulfure de zinc, blende', formule:'ZnS', groupe:'F4̄3m',
      resume:'Réseau cfc de S²⁻, Zn²⁺ dans un site tétraédrique sur deux.',
      a:541, especes:{S:{nom:'S²⁻',r:177,teinte:'anion'},Zn:{nom:'Zn²⁺',r:57,teinte:'cation'}},

@@ -151,6 +151,17 @@ def nacl_plan_face():
                 [(0,0,0),(1,0,0),(1,0,1),(0,0,1)],
                 fantomes=[('Ions '+n1,c1,r1,hors(coins()+faces())),('Ions '+n2,c2,r2,hors(aretes_mil()+[(.5,.5,.5)]))])
 
+def zns_tangence():
+    """ZnS blende : le contact anion-cation le long de la diagonale du cube (r(S) + r(Zn) = a√3/4) ; les autres ions très transparents."""
+    S=fiche('zns'); (n1,c1,r1),(n2,c2,r2)=ion(S,'S'),ion(S,'Zn'); k=(S3/4)/(r1+r2)
+    zn=[(.25,.25,.25),(.75,.75,.25),(.75,.25,.75),(.25,.75,.75)]
+    out=[groupe('Ion '+n1+' en contact',c1,[sph((0,0,0),r1*k,32)]),groupe('Ion '+n2+' en contact',c2,[sph(zn[0],r2*k,32)]),
+         groupe('Ions '+n1+' (autres)',c1,[sph(p,r1*k,32) for p in coins()+faces() if p!=(0,0,0)],op=.15),
+         groupe('Ions '+n2+' (autres)',c2,[sph(p,r2*k,32) for p in zn[1:]],op=.15),
+         groupe('Cadre',b.ARETES,[cyl(p,q,.008) for p in coins() for q in coins() if sum(abs(np.subtract(p,q)))==1 and p<q]),
+         groupe('Diagonale du cube',b.ARETES,[cyl((0,0,0),(1,1,1),.004)])]
+    return centrer(out)
+
 # ---------- sphères dures coupées par une maille quelconque (parallélépipède) ----------
 def sphere_coupee_maille(c, r, M, n=40, nr_=8, nt=96):
     """Sphère de centre c (cartésien, unité a) et rayon r, coupée par la maille de vecteurs colonnes M ;
