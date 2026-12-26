@@ -49,6 +49,8 @@ var panel=h('section',{'class':'panel','aria-label':'Commandes'},
   '<p class="help">Glisser pour tourner, molette ou pincement pour zoomer, pivoter deux doigts pour tourner dans le plan de l\'écran. Les boutons [uvw] donnent la projection exacte selon cette rangée, sans perspective.</p>');
 var opts=panel.querySelector('#opts');
 (S.polyedres||[]).forEach(function(p,i){var b=h('button',{id:'o-poly'+i,'data-poly':i}); b.textContent=p.nom; opts.appendChild(b);});
+// sites : un polyèdre par centre ; un bouton par famille (« Site tétraédrique »), chaque clic montre le site suivant (1/8, 2/8…), puis plus rien
+var SITES=[]; (S.polyedres||[]).forEach(function(p,g){(p.centres||[p.centre]).forEach(function(c,k,L){SITES.push({nom:p.nom,centre:c,sommets:p.sommets,g:g,k:k,n:L.length});});});
 if(LARGE) opts.appendChild(h('button',{id:'o-prisme'})).textContent=LARGE.nom;
 // lien depuis le PDF du cours (symbole 3D de la maille triple) : hc.html#prisme ouvre directement le prisme hexagonal
 if(LARGE&&(location.hash==='#prisme'||location.hash==='#feuillets')) setTimeout(function(){var b=document.getElementById('o-prisme'); if(b) b.click();},0);
@@ -174,7 +176,7 @@ function build(){
     return {a:at(A),b:at(B),L:L,on:on};});
   // polyèdres de coordination : enveloppe convexe des plus proches voisins du centre, pris dans tout le cristal
   ghosts=[];
-  polys=(S.polyedres||[]).map(function(p,pi){var C=cart(p.centre), best=Infinity;
+  polys=SITES.map(function(p,pi){var C=cart(p.centre), best=Infinity;
     var cand=cristal.filter(function(a){return a.sp===p.sommets&&len(sub(a.c,C))>EPS;});
     cand.forEach(function(a){best=Math.min(best,len(sub(a.c,C)));});
     var near=cand.filter(function(a){return len(sub(a.c,C))<best*(1+TOL);}), V=near.map(function(a){return at(a.c);});
@@ -356,7 +358,8 @@ function press(el,on){el.setAttribute('aria-pressed',on?'true':'false');}
 function sync(){
   panel.querySelectorAll('#views button').forEach(function(b){press(b,b.getAttribute('data-view')===state.view);});
   panel.querySelectorAll('#models button').forEach(function(b){press(b,b.getAttribute('data-model')===state.model);});
-  panel.querySelectorAll('[data-poly]').forEach(function(b){press(b,+b.getAttribute('data-poly')===state.poly);});
+  panel.querySelectorAll('[data-poly]').forEach(function(b){var g=+b.getAttribute('data-poly'), s=state.poly>=0?SITES[state.poly]:null, on=!!s&&s.g===g;
+    press(b,on); b.textContent=S.polyedres[g].nom+(on&&s.n>1?' '+(s.k+1)+'/'+s.n:'');});
   var oc=panel.querySelector('#o-cotes'), op=panel.querySelector('#o-persp');
   press(oc,state.cotes&&state.view!=='free'); oc.disabled=state.view==='free';
   press(op,state.persp&&state.view==='free'); op.disabled=state.view!=='free';
@@ -369,7 +372,9 @@ function sync(){
 panel.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b||b.disabled) return;
   if(b.hasAttribute('data-view')){state.view=b.getAttribute('data-view'); if(state.view==='free') state.persp=true; goTo(state.view);}
   else if(b.hasAttribute('data-model')) state.model=b.getAttribute('data-model');
-  else if(b.hasAttribute('data-poly')){var i=+b.getAttribute('data-poly'); state.poly=state.poly===i?-1:i;}
+  else if(b.hasAttribute('data-poly')){var g=+b.getAttribute('data-poly'), s=state.poly>=0?SITES[state.poly]:null;
+    if(s&&s.g===g) state.poly=s.k+1<s.n?state.poly+1:-1;                     // site suivant de la même famille, puis plus rien
+    else state.poly=SITES.findIndex(function(t){return t.g===g;});}
   else if(b.id==='o-cotes') state.cotes=!state.cotes;
   else if(b.id==='o-persp') state.persp=!state.persp;
   else if(b.id==='o-prisme'){state.prisme=!state.prisme; build(); if(state.view==='plan') goTo('plan');}
