@@ -78,7 +78,10 @@ def sphere_coupee(c,r,n=40):
                     a0,a1=i*T_+j,i*T_+(j+1)%T_; b0,b1=a0+T_,a1+T_
                     for t in ((a0,b0,a1),(a1,b0,b1)):
                         m=np.mean([pts[k] for k in t],0)
-                        if all(-e<=m[k]<=A+e for k in (u,v)): tris.append(t)
+                        if all(-e<=m[k]<=A+e for k in (u,v)):
+                            # sens des sommets accordé à la normale sortante (Acrobat n'affiche que la face avant)
+                            g=np.cross(pts[t[1]]-pts[t[0]],pts[t[2]]-pts[t[0]])
+                            tris.append(t if g.dot(nr)>0 else (t[0],t[2],t[1]))
             if tris: morceaux.append((np.array(pts),np.array([nr]*len(pts)),np.array(tris)))
     return morceaux
 def compact(especes, coupe=True):  # especes: [(nom, couleur, rayon, positions)] ; coupe : sphères coupées par la maille

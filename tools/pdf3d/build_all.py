@@ -80,8 +80,9 @@ def cfc_tetra():
     o+=polyedre('Tetraedre',[cart(f) for f in ([0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5])],P)
     return o
 def simple(i): return lambda: base(fiche(i))[0]
+def sans_liaisons(i): return lambda: [o for o in base(fiche(i))[0] if o[0]!='Liaisons']
 
-PLAN={ (1,'3D1'):('hc',simple('hc')), (2,'3D1'):('cfc',simple('cfc')), (3,'3D1'):('cc',simple('cc')),
+PLAN={ (1,'3D1'):('hc',simple('hc')), (2,'3D1'):('cfc',simple('cfc')), (3,'3D1'):('cc',sans_liaisons('cc')),
        (4,'3D1'):('hc_tetra',hc_tetra), (4,'3D2'):('hc_octa',hc_octa),
        (5,'3D1'):('cfc_octa',cfc_octa), (5,'3D2'):('cfc_tetra',cfc_tetra),
        (6,'3D1'):('cscl',simple('cscl')), (6,'3D2'):('nacl',simple('nacl')),
@@ -94,22 +95,33 @@ def AJOUTS():
     import nouvelles as N
     D,HX,DESSUS,COTE,FACE,DIAG=(1,.5,.4),(.866,.5,.4),((0,0,1),(0,1,0)),((0,-1,0),(0,0,1)),((0,-1,0),(0,0,1)),((1,-1,0),(0,0,1))
     return [
-      (1,[170,345,285,490],'empilement_AB',lambda:N.empilement('AB'),*DESSUS),
+      (1,[168,345,288,490],'empilement_AB',lambda:N.empilement('AB'),*DESSUS),
       (1,[478,390,600,485],'empilement_ABA',lambda:N.empilement('ABA'),*COTE),
       (1,[296,85,438,299],'maille_triple_hc',N.maille_triple,HX,(0,0,1)),
-      (2,[172,368,310,505],'empilement_ABC',lambda:N.empilement('ABC'),*DESSUS),
-      (2,[505,395,585,498],'empilement_ABCA',lambda:N.empilement('ABCA'),*COTE),
+      (2,[176,372,304,500],'empilement_ABC',lambda:N.empilement('ABC'),*DESSUS),
+      (2,[485,368.15,591,515.15],'empilement_ABCA',lambda:N.empilement('ABCA'),*COTE),
       (2,[315,168,500,340],'cfc_couches',N.cfc_couches,D,(0,0,1)),
       (2,[350,8,525,162],'cfc_compact',N.cfc_compact,D,(0,0,1)),
-      (2,[548,10,665,145],'cfc_compact_face',N.cfc_compact,*FACE),
-      (3,[255,322,440,492],'cc_couches',N.cc_couches,*DESSUS),
-      (3,[282,8,452,188],'cc_compact',N.cc_compact,D,(0,0,1)),
-      (3,[508,5,678,175],'cc_compact_diagonal',N.cc_compact,*DIAG),
+      (3,[252,285.4,446,486],'cc_couches',N.cc_couches,*DESSUS),
+      (3,[284,8,452,178],'cc_compact',N.cc_compact,D,(0,0,1)),
       (6,[395,290,668,490],'cscl_plan_diagonal',N.cscl_plan_diagonal,*DIAG),
       (6,[40,42,218,222],'nacl_plan_face',N.nacl_plan_face,*FACE),
       (6,[262,22,448,218],'nacl_compact',N.nacl_compact,D,(0,0,1)),
       (8,[483,148,693,335],'caf2_petits_cubes',N.caf2_cubes,D,(0,0,1)),
     ]
+# marge supplémentaire autour du modèle (>1 : modèle plus petit dans son cadre) : {nom: facteur}
+MARGE={'empilement_AB':1.2,'empilement_ABC':1.2}
+# échelle imposée {nom: options} : pt_par_unite = points PDF par unité du modèle (diamètre d'un atome = 100 unités)
+# ABCA : les lettres A C B A du poly sont espacées de 24 pt, l'écart entre couches vaut 81,6 unités -> 0,294 pt/unité ;
+# le cadre est centré verticalement sur le milieu des lettres (y = 441 pt)
+ECHELLE={'empilement_ABCA':{'pt_par_unite':24/81.65,'fov':10},
+         'cc_couches':{'pt_par_unite':0.5,'fov':10}}   # p3 : grille centrée sur les cercles (349 ; 385,7), assez petite pour tourner sans sortir du cadre
+# position du symbole 3D quand celle par défaut (à gauche du coin bas gauche) ne convient pas : {nom: (x, y)}
+ICONES={'cc_couches':(448,287)}
+# textes du poly à déplacer pour qu'ils ne soient pas masqués par la 3D : (page, avant, après) dans le flux de la page
+TEXTES=[(1,b'13 0 0 13 256.0025 371.04 Tm',b'13 0 0 13 296.0025 371.04 Tm'),   # p1 « Couche A/B (trait …) » : +40 pt
+        (2,b'13 0 0 13 256.0025 389.52 Tm',b'13 0 0 13 306.0025 389.52 Tm'),   # p2 « Couche A/B (trait …) » : +50 pt
+        (2,b'13 0 0 13 123.6875 416.64 Tm',b'13 0 0 13 98.6875 416.64 Tm')]    # p2 « Couche C (trait épais) » : -25 pt
 
 if __name__=='__main__':
     os.makedirs('u3d',exist_ok=True); carte={}
@@ -124,6 +136,6 @@ if __name__=='__main__':
     for pg,rect,nom,f,n,up in AJOUTS():
         o=f(); idtf.ecrire(o,f'u3d/{nom}.idtf')
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
-        R=float(max(np.linalg.norm(x[2],axis=1).max() for x in o))
-        ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom)); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
-    remplacer(sys.argv[1],sys.argv[2],carte,ajouts)
+        R=float(max(np.linalg.norm(x[2],axis=1).max() for x in o))*MARGE.get(nom,1)
+        ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom,ICONES.get(nom),ECHELLE.get(nom,{}))); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
+    remplacer(sys.argv[1],sys.argv[2],carte,ajouts,TEXTES)
