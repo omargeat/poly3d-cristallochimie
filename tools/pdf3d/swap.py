@@ -73,6 +73,9 @@ def modifier_texte(page, avant, apres):
     assert data.count(avant)==1, avant
     st=DecodedStreamObject(); st.set_data(data.replace(avant,apres)); page.replace_contents(st)
 
+# cadres 3D réduits pour laisser hors de la 3D le symbole posé dans la page (page 4 : symbole dans le coin bas droit) : (dx0, dy0, dx1, dy1) en points
+RECADRE={(4,'3D1'):(0,28,0,0),(4,'3D2'):(0,25,0,0),(1,'3D1'):(26,0,0,0),(2,'3D1'):(29,0,0,0),(3,'3D1'):(0,34,0,0)}
+
 def remplacer(src, dst, carte, ajouts=(), textes=(), nouvelles_apparences=()):
     """carte : {(page, NM): (fichier_u3d, rayon, n)} pour les figures 3D existantes ;
     ajouts : [(page, [x0,y0,x1,y1], fichier_u3d, rayon, n, up, nom)] pour les figures nouvelles."""
@@ -86,12 +89,18 @@ def remplacer(src, dst, carte, ajouts=(), textes=(), nouvelles_apparences=()):
             k=(pi+1,str(old['/NM']))
             if k not in carte: continue
             f,R,n=carte[k]
+            cadre=old['/Rect']
             if k in nouvelles_apparences:   # figure redessinée dans la page : apparence transparente + symbole 3D
-                rect=[float(x) for x in old['/Rect']]; ap=apparence_vide(w,rect)
+                rect=[float(x) for x in old['/Rect']]
                 pos=nouvelles_apparences.get(k) if isinstance(nouvelles_apparences,dict) else None
-                if pos is not False: poser_icone(w,page,rect,pos or (rect[0]+2,rect[1]+2))
+                if pos is None:   # symbole dans le coin bas gauche : le cadre 3D commence juste à sa droite, pour que le symbole
+                    poser_icone(w,page,rect,(rect[0]+2,rect[1]+2)); rect[0]+=TAILLE_ICONE+3   # reste visible et cliquable une fois la 3D activée
+                elif pos is not False: poser_icone(w,page,rect,pos)
+                d=RECADRE.get(k)
+                if d: rect=[a+b for a,b in zip(rect,d)]
+                cadre=ArrayObject(FloatObject(x) for x in rect); ap=apparence_vide(w,rect)
             else: ap=old['/AP']
-            annots[idx]=annotation(w,page,old['/Rect'],f,R,n,(0,0,1),str(old['/NM']),ap)
+            annots[idx]=annotation(w,page,cadre,f,R,n,(0,0,1),str(old['/NM']),ap)
             print('remplacé',k,f)
     for pg,avant,apres in textes:
         modifier_texte(w.pages[pg-1],avant,apres); print('texte déplacé page',pg)
