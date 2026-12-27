@@ -134,6 +134,20 @@ TEXTES=[(1,b'13 0 0 13 256.0025 371.04 Tm',b'13 0 0 13 296.0025 371.04 Tm'),   #
         (2,b'13 0 0 13 256.0025 389.52 Tm',b'13 0 0 13 306.0025 389.52 Tm'),   # p2 « Couche A/B (trait …) » : +50 pt
         (2,b'13 0 0 13 123.6875 416.64 Tm',b'13 0 0 13 98.6875 416.64 Tm')]    # p2 « Couche C (trait épais) » : -25 pt
 
+def redresser(o, n, up):
+    """L'outil Toupie d'Acrobat garde l'axe z du modèle vertical à l'écran : si le haut de la vue de départ n'est pas z
+    (vues de dessus des empilements, tangence hc), la figure « saute » dès qu'on commence à la tourner. On tourne donc tout
+    le modèle (rotation Q, la plus petite qui amène le haut de l'écran sur z) : même image au départ, et plus de saut."""
+    n=np.asarray(n,float); n/=np.linalg.norm(n); u=np.asarray(up,float); u=u-u.dot(n)*n; u/=np.linalg.norm(u)
+    z=np.array([0,0,1.])
+    if np.allclose(u,z): return o,n,tuple(z)
+    if np.allclose(u,-z): Q=np.diag([1,-1,-1.])
+    else:
+        k=np.cross(u,z); s_=np.linalg.norm(k); c=u.dot(z); k/=s_; K=np.array([[0,-k[2],k[1]],[k[2],0,-k[0]],[-k[1],k[0],0]])
+        Q=np.eye(3)+s_*K+(1-c)*K@K
+    o=[(x[0],x[1],x[2]@Q.T,x[3]@Q.T,*x[4:]) for x in o]
+    return o,Q@n,tuple(z)
+
 if __name__=='__main__':
     os.makedirs('u3d',exist_ok=True); carte={}
     L=os.environ.get('U3D_LIBDIR','/home/claude/ext/u3d-inst/lib'); env=dict(os.environ,LD_LIBRARY_PATH=L,U3D_LIBDIR=L,LC_ALL='en_US.UTF-8')
@@ -153,7 +167,7 @@ if __name__=='__main__':
         print(k,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko R=',round(R))
     ajouts=[]
     for pg,rect,nom,f,n,up in AJOUTS():
-        o=f(); idtf.ecrire(o,f'u3d/{nom}.idtf')
+        o,n,up=redresser(f(),n,up); idtf.ecrire(o,f'u3d/{nom}.idtf')
         r=subprocess.run([idtf.CONV,'-i',f'u3d/{nom}.idtf','-o',f'u3d/{nom}.u3d'],capture_output=True,text=True,env=env)
         R=float(max(np.linalg.norm(x[2][np.unique(x[4])],axis=1).max() for x in o))*MARGE.get(nom,1)   # sommets utilisés seulement
         ajouts.append((pg,rect,f'u3d/{nom}.u3d',R,n,up,'N'+nom,ICONES.get(nom),ECHELLE.get(nom,{}))); print(pg,nom,r.stdout.strip().split('\n')[-1],os.path.getsize(f'u3d/{nom}.u3d')//1024,'ko')
